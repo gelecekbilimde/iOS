@@ -8,17 +8,25 @@
 
 /* Begin PBXBuildFile section */
 		1ECFBB562B249CFA0001D732 /* GelecekBilimdeAppApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECFBB552B249CFA0001D732 /* GelecekBilimdeAppApp.swift */; };
-		1ECFBB582B249CFA0001D732 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECFBB572B249CFA0001D732 /* ContentView.swift */; };
 		1ECFBB5A2B249CFB0001D732 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1ECFBB592B249CFB0001D732 /* Assets.xcassets */; };
 		1ECFBB5D2B249CFB0001D732 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1ECFBB5C2B249CFB0001D732 /* Preview Assets.xcassets */; };
+		1ECFBB692B249D7C0001D732 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECFBB682B249D7C0001D732 /* HomeView.swift */; };
+		1ECFBB6F2B249DE90001D732 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECFBB6E2B249DE90001D732 /* ProfileView.swift */; };
+		1ECFBB722B249EAF0001D732 /* Chip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECFBB712B249EAF0001D732 /* Chip.swift */; };
+		1ECFBB752B24A3ED0001D732 /* StyledList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECFBB742B24A3ED0001D732 /* StyledList.swift */; };
+		1ECFBB772B24A4D00001D732 /* BookmarkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECFBB762B24A4D00001D732 /* BookmarkView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		1ECFBB522B249CFA0001D732 /* GelecekBilimdeApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GelecekBilimdeApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1ECFBB552B249CFA0001D732 /* GelecekBilimdeAppApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GelecekBilimdeAppApp.swift; sourceTree = "<group>"; };
-		1ECFBB572B249CFA0001D732 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		1ECFBB592B249CFB0001D732 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		1ECFBB5C2B249CFB0001D732 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		1ECFBB682B249D7C0001D732 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		1ECFBB6E2B249DE90001D732 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		1ECFBB712B249EAF0001D732 /* Chip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chip.swift; sourceTree = "<group>"; };
+		1ECFBB742B24A3ED0001D732 /* StyledList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StyledList.swift; sourceTree = "<group>"; };
+		1ECFBB762B24A4D00001D732 /* BookmarkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -51,8 +59,12 @@
 		1ECFBB542B249CFA0001D732 /* GelecekBilimdeApp */ = {
 			isa = PBXGroup;
 			children = (
-				1ECFBB552B249CFA0001D732 /* GelecekBilimdeAppApp.swift */,
-				1ECFBB572B249CFA0001D732 /* ContentView.swift */,
+				1ECFBB702B249E9F0001D732 /* Design */,
+				1ECFBB672B249D640001D732 /* Core */,
+				1ECFBB662B249D610001D732 /* Network */,
+				1ECFBB652B249D5E0001D732 /* Utils */,
+				1ECFBB642B249D590001D732 /* Tabs */,
+				1ECFBB632B249D0C0001D732 /* App */,
 				1ECFBB592B249CFB0001D732 /* Assets.xcassets */,
 				1ECFBB5B2B249CFB0001D732 /* Preview Content */,
 			);
@@ -65,6 +77,86 @@
 				1ECFBB5C2B249CFB0001D732 /* Preview Assets.xcassets */,
 			);
 			path = "Preview Content";
+			sourceTree = "<group>";
+		};
+		1ECFBB632B249D0C0001D732 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				1ECFBB552B249CFA0001D732 /* GelecekBilimdeAppApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		1ECFBB642B249D590001D732 /* Tabs */ = {
+			isa = PBXGroup;
+			children = (
+				1ECFBB6D2B249DD60001D732 /* Videos */,
+				1ECFBB6C2B249DD20001D732 /* Bookmarks */,
+				1ECFBB6B2B249DC70001D732 /* Profile */,
+				1ECFBB6A2B249DC30001D732 /* Home */,
+			);
+			path = Tabs;
+			sourceTree = "<group>";
+		};
+		1ECFBB652B249D5E0001D732 /* Utils */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Utils;
+			sourceTree = "<group>";
+		};
+		1ECFBB662B249D610001D732 /* Network */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Network;
+			sourceTree = "<group>";
+		};
+		1ECFBB672B249D640001D732 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		1ECFBB6A2B249DC30001D732 /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				1ECFBB682B249D7C0001D732 /* HomeView.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		1ECFBB6B2B249DC70001D732 /* Profile */ = {
+			isa = PBXGroup;
+			children = (
+				1ECFBB6E2B249DE90001D732 /* ProfileView.swift */,
+			);
+			path = Profile;
+			sourceTree = "<group>";
+		};
+		1ECFBB6C2B249DD20001D732 /* Bookmarks */ = {
+			isa = PBXGroup;
+			children = (
+				1ECFBB762B24A4D00001D732 /* BookmarkView.swift */,
+			);
+			path = Bookmarks;
+			sourceTree = "<group>";
+		};
+		1ECFBB6D2B249DD60001D732 /* Videos */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Videos;
+			sourceTree = "<group>";
+		};
+		1ECFBB702B249E9F0001D732 /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				1ECFBB712B249EAF0001D732 /* Chip.swift */,
+				1ECFBB742B24A3ED0001D732 /* StyledList.swift */,
+			);
+			path = Design;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -137,8 +229,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1ECFBB582B249CFA0001D732 /* ContentView.swift in Sources */,
+				1ECFBB772B24A4D00001D732 /* BookmarkView.swift in Sources */,
+				1ECFBB692B249D7C0001D732 /* HomeView.swift in Sources */,
+				1ECFBB722B249EAF0001D732 /* Chip.swift in Sources */,
+				1ECFBB6F2B249DE90001D732 /* ProfileView.swift in Sources */,
 				1ECFBB562B249CFA0001D732 /* GelecekBilimdeAppApp.swift in Sources */,
+				1ECFBB752B24A3ED0001D732 /* StyledList.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -280,6 +376,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -309,6 +406,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
