@@ -17,16 +17,12 @@ struct HomeView: View {
                     Color.red
                         .frame(height: 500)
                 } header: {
-                    ScrollView(.horizontal) {
+                    ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 4) {
-                            Text("Tip")
-                                .chip()
-                            Text("Fizik")
-                                .chip()
-
-                            Text("Astronomi")
-                                .chip()
-
+                            ForEach(Category.allCases, id: \.self) { category in
+                                Text(category.description)
+                                    .chip()
+                            }
                         }
                         .padding(.horizontal, 16)
                     }
