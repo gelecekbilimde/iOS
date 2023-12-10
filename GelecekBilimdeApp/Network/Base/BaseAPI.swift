@@ -32,7 +32,6 @@ final class BaseAPI: BaseNetwork {
     func execute<T: Decodable>(request: URLRequest) async throws -> T {
         logger.debug("Execute Called for path: \(request.url?.absoluteString ?? "")")
         let response: NetworkResponse = try await session.data(for: request)
-        logger.debug("\(String(data: response.data, encoding: .utf8) ?? "")")
         do {
             let decodedData = try jsonDecoder.decode(T.self, from: response.data)
             logger.debug("Successful: \(request.url?.absoluteString ?? "")")
