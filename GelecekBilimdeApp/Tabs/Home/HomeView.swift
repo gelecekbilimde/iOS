@@ -16,7 +16,7 @@ struct HomeView: View {
             StyledList {
                 Section {
                     ForEach(service.articles, id: \.id) { article in
-                        VStack(alignment: .center, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 12) {
                             RemoteImage(url: article.coverUrl) {
                                 $0.scaledToFill()
                             } placeholder: {
@@ -32,9 +32,11 @@ struct HomeView: View {
                             VStack(alignment: .leading) {
                                 Text( "\(article.title ?? "")")
                                     .font(.headline)
+                                Text( "\(article.description ?? "")")
+                                    .font(.caption)
                             }
                         }
-                        .padding(.vertical, 16)
+                        .padding(.vertical, 8)
                         .frame(alignment: .center)
                     }
                 } header: {

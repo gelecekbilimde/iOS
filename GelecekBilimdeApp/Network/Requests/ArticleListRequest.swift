@@ -25,10 +25,12 @@ struct Article: Decodable {
 //    let date: Date?
     let title: String?
     let featuredImageUrls: [String: [FeaturedImageURL]]?
+    let description: String?
     
     enum CodingKeys: String, CodingKey {
         case id, title
         case featuredImageUrls = "featured_image_urls"
+        case excerpt
     }
     
     var coverUrl: URL? {
@@ -46,6 +48,7 @@ struct Article: Decodable {
         self.id = try container.decode(Int.self, forKey: .id)
         self.title = try container.decodeIfPresent(Rendered.self, forKey: .title)?.rendered?.convertHTMLEntities()
         self.featuredImageUrls = try container.decodeIfPresent([String : [FeaturedImageURL]].self, forKey: .featuredImageUrls)
+        self.description = try container.decodeIfPresent(Rendered.self, forKey: .excerpt)?.rendered?.convertHTMLEntities()
     }
 }
 
