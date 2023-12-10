@@ -23,6 +23,7 @@ struct HomeView: View {
                                         .frame(width: 0)
                                 })
                             )
+                            .onAppear { service.cursor = article.id }
                     }
                 } header: {
                     ScrollView(.horizontal, showsIndicators: false) {
