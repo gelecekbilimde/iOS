@@ -8,6 +8,19 @@
 
 /* Begin PBXBuildFile section */
 		1E285DA32B24ACDA005B6DD1 /* Category.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DA22B24ACDA005B6DD1 /* Category.swift */; };
+		1E285DA62B24AE55005B6DD1 /* BaseAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DA52B24AE55005B6DD1 /* BaseAPI.swift */; };
+		1E285DA82B24AE9C005B6DD1 /* HomeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DA72B24AE9C005B6DD1 /* HomeService.swift */; };
+		1E285DAC2B25DDC7005B6DD1 /* AppLoger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DAB2B25DDC7005B6DD1 /* AppLoger.swift */; };
+		1E285DAE2B25DE23005B6DD1 /* URLProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DAD2B25DE23005B6DD1 /* URLProvider.swift */; };
+		1E285DB22B25DE59005B6DD1 /* ParameterEncoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DAF2B25DE59005B6DD1 /* ParameterEncoding.swift */; };
+		1E285DB32B25DE59005B6DD1 /* Encodable+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DB02B25DE59005B6DD1 /* Encodable+Extension.swift */; };
+		1E285DB42B25DE59005B6DD1 /* URLRequest+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DB12B25DE59005B6DD1 /* URLRequest+Extension.swift */; };
+		1E285DBA2B25DE71005B6DD1 /* HTTPHeaderFields.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DB62B25DE71005B6DD1 /* HTTPHeaderFields.swift */; };
+		1E285DBB2B25DE71005B6DD1 /* HTTPHeaders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DB72B25DE71005B6DD1 /* HTTPHeaders.swift */; };
+		1E285DBC2B25DE71005B6DD1 /* HTTPHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DB82B25DE71005B6DD1 /* HTTPHeader.swift */; };
+		1E285DBD2B25DE71005B6DD1 /* HTTPMethod.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DB92B25DE71005B6DD1 /* HTTPMethod.swift */; };
+		1E285DC12B25DEC5005B6DD1 /* ArticleListRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DC02B25DEC5005B6DD1 /* ArticleListRequest.swift */; };
+		1E285DC32B25DEEC005B6DD1 /* Endpoints.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DC22B25DEEC005B6DD1 /* Endpoints.swift */; };
 		1ECFBB562B249CFA0001D732 /* GelecekBilimdeAppApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECFBB552B249CFA0001D732 /* GelecekBilimdeAppApp.swift */; };
 		1ECFBB5A2B249CFB0001D732 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1ECFBB592B249CFB0001D732 /* Assets.xcassets */; };
 		1ECFBB5D2B249CFB0001D732 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1ECFBB5C2B249CFB0001D732 /* Preview Assets.xcassets */; };
@@ -20,6 +33,19 @@
 
 /* Begin PBXFileReference section */
 		1E285DA22B24ACDA005B6DD1 /* Category.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Category.swift; sourceTree = "<group>"; };
+		1E285DA52B24AE55005B6DD1 /* BaseAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseAPI.swift; sourceTree = "<group>"; };
+		1E285DA72B24AE9C005B6DD1 /* HomeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeService.swift; sourceTree = "<group>"; };
+		1E285DAB2B25DDC7005B6DD1 /* AppLoger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLoger.swift; sourceTree = "<group>"; };
+		1E285DAD2B25DE23005B6DD1 /* URLProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLProvider.swift; sourceTree = "<group>"; };
+		1E285DAF2B25DE59005B6DD1 /* ParameterEncoding.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ParameterEncoding.swift; sourceTree = "<group>"; };
+		1E285DB02B25DE59005B6DD1 /* Encodable+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Encodable+Extension.swift"; sourceTree = "<group>"; };
+		1E285DB12B25DE59005B6DD1 /* URLRequest+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "URLRequest+Extension.swift"; sourceTree = "<group>"; };
+		1E285DB62B25DE71005B6DD1 /* HTTPHeaderFields.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HTTPHeaderFields.swift; sourceTree = "<group>"; };
+		1E285DB72B25DE71005B6DD1 /* HTTPHeaders.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HTTPHeaders.swift; sourceTree = "<group>"; };
+		1E285DB82B25DE71005B6DD1 /* HTTPHeader.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HTTPHeader.swift; sourceTree = "<group>"; };
+		1E285DB92B25DE71005B6DD1 /* HTTPMethod.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HTTPMethod.swift; sourceTree = "<group>"; };
+		1E285DC02B25DEC5005B6DD1 /* ArticleListRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleListRequest.swift; sourceTree = "<group>"; };
+		1E285DC22B25DEEC005B6DD1 /* Endpoints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Endpoints.swift; sourceTree = "<group>"; };
 		1ECFBB522B249CFA0001D732 /* GelecekBilimdeApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GelecekBilimdeApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1ECFBB552B249CFA0001D732 /* GelecekBilimdeAppApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GelecekBilimdeAppApp.swift; sourceTree = "<group>"; };
 		1ECFBB592B249CFB0001D732 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -48,6 +74,39 @@
 				1E285DA22B24ACDA005B6DD1 /* Category.swift */,
 			);
 			path = Models;
+			sourceTree = "<group>";
+		};
+		1E285DB52B25DE66005B6DD1 /* HTTP */ = {
+			isa = PBXGroup;
+			children = (
+				1E285DB82B25DE71005B6DD1 /* HTTPHeader.swift */,
+				1E285DB62B25DE71005B6DD1 /* HTTPHeaderFields.swift */,
+				1E285DB72B25DE71005B6DD1 /* HTTPHeaders.swift */,
+				1E285DB92B25DE71005B6DD1 /* HTTPMethod.swift */,
+			);
+			path = HTTP;
+			sourceTree = "<group>";
+		};
+		1E285DBE2B25DEA9005B6DD1 /* Base */ = {
+			isa = PBXGroup;
+			children = (
+				1E285DA52B24AE55005B6DD1 /* BaseAPI.swift */,
+				1E285DAD2B25DE23005B6DD1 /* URLProvider.swift */,
+				1E285DB02B25DE59005B6DD1 /* Encodable+Extension.swift */,
+				1E285DAF2B25DE59005B6DD1 /* ParameterEncoding.swift */,
+				1E285DB12B25DE59005B6DD1 /* URLRequest+Extension.swift */,
+				1E285DB52B25DE66005B6DD1 /* HTTP */,
+				1E285DC22B25DEEC005B6DD1 /* Endpoints.swift */,
+			);
+			path = Base;
+			sourceTree = "<group>";
+		};
+		1E285DBF2B25DEB5005B6DD1 /* Requests */ = {
+			isa = PBXGroup;
+			children = (
+				1E285DC02B25DEC5005B6DD1 /* ArticleListRequest.swift */,
+			);
+			path = Requests;
 			sourceTree = "<group>";
 		};
 		1ECFBB492B249CFA0001D732 = {
@@ -118,6 +177,8 @@
 		1ECFBB662B249D610001D732 /* Network */ = {
 			isa = PBXGroup;
 			children = (
+				1E285DBF2B25DEB5005B6DD1 /* Requests */,
+				1E285DBE2B25DEA9005B6DD1 /* Base */,
 			);
 			path = Network;
 			sourceTree = "<group>";
@@ -126,6 +187,7 @@
 			isa = PBXGroup;
 			children = (
 				1E285DA12B24ACD2005B6DD1 /* Models */,
+				1E285DAB2B25DDC7005B6DD1 /* AppLoger.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -134,6 +196,7 @@
 			isa = PBXGroup;
 			children = (
 				1ECFBB682B249D7C0001D732 /* HomeView.swift */,
+				1E285DA72B24AE9C005B6DD1 /* HomeService.swift */,
 			);
 			path = Home;
 			sourceTree = "<group>";
@@ -241,10 +304,23 @@
 			buildActionMask = 2147483647;
 			files = (
 				1ECFBB772B24A4D00001D732 /* BookmarkView.swift in Sources */,
+				1E285DB42B25DE59005B6DD1 /* URLRequest+Extension.swift in Sources */,
 				1ECFBB692B249D7C0001D732 /* HomeView.swift in Sources */,
+				1E285DAE2B25DE23005B6DD1 /* URLProvider.swift in Sources */,
+				1E285DC12B25DEC5005B6DD1 /* ArticleListRequest.swift in Sources */,
+				1E285DAC2B25DDC7005B6DD1 /* AppLoger.swift in Sources */,
+				1E285DB32B25DE59005B6DD1 /* Encodable+Extension.swift in Sources */,
 				1ECFBB722B249EAF0001D732 /* Chip.swift in Sources */,
 				1ECFBB6F2B249DE90001D732 /* ProfileView.swift in Sources */,
+				1E285DBB2B25DE71005B6DD1 /* HTTPHeaders.swift in Sources */,
+				1E285DB22B25DE59005B6DD1 /* ParameterEncoding.swift in Sources */,
 				1ECFBB562B249CFA0001D732 /* GelecekBilimdeAppApp.swift in Sources */,
+				1E285DBC2B25DE71005B6DD1 /* HTTPHeader.swift in Sources */,
+				1E285DA62B24AE55005B6DD1 /* BaseAPI.swift in Sources */,
+				1E285DC32B25DEEC005B6DD1 /* Endpoints.swift in Sources */,
+				1E285DBA2B25DE71005B6DD1 /* HTTPHeaderFields.swift in Sources */,
+				1E285DBD2B25DE71005B6DD1 /* HTTPMethod.swift in Sources */,
+				1E285DA82B24AE9C005B6DD1 /* HomeService.swift in Sources */,
 				1ECFBB752B24A3ED0001D732 /* StyledList.swift in Sources */,
 				1E285DA32B24ACDA005B6DD1 /* Category.swift in Sources */,
 			);

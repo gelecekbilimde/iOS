@@ -8,6 +8,9 @@
 import SwiftUI
 
 struct HomeView: View {
+    
+    @StateObject var service: HomeService = HomeService()
+    
     var body: some View {
         NavigationView {
             StyledList {
@@ -34,6 +37,9 @@ struct HomeView: View {
             }
             .navigationTitle("Ana sayfa")
             .navigationBarTitleDisplayMode(.inline)
+        }
+        .task {
+            await service.retrieveData()
         }
     }
 }
