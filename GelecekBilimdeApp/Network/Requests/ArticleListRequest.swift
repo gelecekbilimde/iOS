@@ -33,13 +33,18 @@ struct Article: Decodable {
     
     var coverUrl: URL? {
         guard let featuredImageUrls,
-              let thumbnail = featuredImageUrls["thumbnail"],
+              let thumbnail = featuredImageUrls["medium_large"],
               case .string(let str) = thumbnail.first
         else { return nil }
         
         
         return URL(string: str)
     }
+    
+//    @MainActor
+//    var titleConverted: String? {
+//        title?.rendered?.convertHTMLEntities()
+//    }
 }
 
 struct Rendered: Decodable {

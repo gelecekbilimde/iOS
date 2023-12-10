@@ -15,6 +15,9 @@ struct GelecekBilimdeAppApp: App {
                 HomeView()
                     .tabItem { Image(systemName: "house") }
                 
+                VideoListView()
+                    .tabItem { Image(.icons8PlayButton).renderingMode(.template) }
+                
                 BookmarkView()
                     .tabItem { Image(systemName: "bookmark") }
                 

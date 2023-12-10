@@ -16,7 +16,7 @@ struct HomeView: View {
             StyledList {
                 Section {
                     ForEach(service.articles, id: \.id) { article in
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .center, spacing: 12) {
                             RemoteImage(url: article.coverUrl) {
                                 $0.scaledToFill()
                             } placeholder: {
@@ -26,14 +26,16 @@ struct HomeView: View {
                                 }
                             }
                             .aspectRatio(CGSize(width: 16, height: 9), contentMode: .fill)
-                            .frame(maxWidth: .infinity, maxHeight: 172)
-                            .clipped()
+                            .frame(maxWidth: .infinity, maxHeight: 210)
                             .clipShape(RoundedRectangle(cornerRadius: 12))
 
-                            Text("\(article.title?.rendered ?? "")")
-                                .font(.headline)
+                            VStack(alignment: .leading) {
+                                Text( "\(article.title?.rendered ?? "")")
+                                    .font(.headline)
+                            }
                         }
                         .padding(.vertical, 16)
+                        .frame(alignment: .center)
                     }
                 } header: {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -46,13 +48,19 @@ struct HomeView: View {
                         .padding(.horizontal, 16)
                     }
                     .padding(.vertical, 8)
-                    .padding(.top, 12)
                     .foregroundStyle(.white)
                     .listRowInsets(.init(top: 0, leading: 0, bottom: 0, trailing: 0))
                 }
             }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Image(.gelecekBilimdeLogo)
+                        .resizable()
+                        .frame(width: 48, height: 48)
+                }
+            }
             .navigationTitle("Ana sayfa")
-            .navigationBarTitleDisplayMode(.inline)
+//            .navigationBarTitleDisplayMode(.inline)
         }
         .task {
             await service.retrieveData()
