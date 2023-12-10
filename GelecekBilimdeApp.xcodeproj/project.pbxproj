@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1E21BECA2B26598D009A6365 /* ArticleDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E21BEC92B26598D009A6365 /* ArticleDetailView.swift */; };
+		1E21BECC2B2665F3009A6365 /* WebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E21BECB2B2665F3009A6365 /* WebView.swift */; };
+		1E21BECE2B266A27009A6365 /* ArticleDetailRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E21BECD2B266A27009A6365 /* ArticleDetailRequest.swift */; };
+		1E21BED02B266CD3009A6365 /* ArticleCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E21BECF2B266CD3009A6365 /* ArticleCardView.swift */; };
 		1E285DA32B24ACDA005B6DD1 /* Category.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DA22B24ACDA005B6DD1 /* Category.swift */; };
 		1E285DA62B24AE55005B6DD1 /* BaseAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DA52B24AE55005B6DD1 /* BaseAPI.swift */; };
 		1E285DA82B24AE9C005B6DD1 /* HomeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DA72B24AE9C005B6DD1 /* HomeService.swift */; };
@@ -39,6 +43,10 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		1E21BEC92B26598D009A6365 /* ArticleDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleDetailView.swift; sourceTree = "<group>"; };
+		1E21BECB2B2665F3009A6365 /* WebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebView.swift; sourceTree = "<group>"; };
+		1E21BECD2B266A27009A6365 /* ArticleDetailRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleDetailRequest.swift; sourceTree = "<group>"; };
+		1E21BECF2B266CD3009A6365 /* ArticleCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleCardView.swift; sourceTree = "<group>"; };
 		1E285DA22B24ACDA005B6DD1 /* Category.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Category.swift; sourceTree = "<group>"; };
 		1E285DA52B24AE55005B6DD1 /* BaseAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseAPI.swift; sourceTree = "<group>"; };
 		1E285DA72B24AE9C005B6DD1 /* HomeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeService.swift; sourceTree = "<group>"; };
@@ -82,6 +90,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		1E21BEC82B265983009A6365 /* ArticleDetail */ = {
+			isa = PBXGroup;
+			children = (
+				1E21BEC92B26598D009A6365 /* ArticleDetailView.swift */,
+			);
+			path = ArticleDetail;
+			sourceTree = "<group>";
+		};
 		1E285DA12B24ACD2005B6DD1 /* Models */ = {
 			isa = PBXGroup;
 			children = (
@@ -119,6 +135,7 @@
 			isa = PBXGroup;
 			children = (
 				1E285DC02B25DEC5005B6DD1 /* ArticleListRequest.swift */,
+				1E21BECD2B266A27009A6365 /* ArticleDetailRequest.swift */,
 			);
 			path = Requests;
 			sourceTree = "<group>";
@@ -146,7 +163,7 @@
 				1ECFBB672B249D640001D732 /* Core */,
 				1ECFBB662B249D610001D732 /* Network */,
 				1ECFBB652B249D5E0001D732 /* Utils */,
-				1ECFBB642B249D590001D732 /* Tabs */,
+				1ECFBB642B249D590001D732 /* Scene */,
 				1ECFBB632B249D0C0001D732 /* App */,
 				1ECFBB592B249CFB0001D732 /* Assets.xcassets */,
 				1ECFBB5B2B249CFB0001D732 /* Preview Content */,
@@ -170,15 +187,16 @@
 			path = App;
 			sourceTree = "<group>";
 		};
-		1ECFBB642B249D590001D732 /* Tabs */ = {
+		1ECFBB642B249D590001D732 /* Scene */ = {
 			isa = PBXGroup;
 			children = (
+				1E21BEC82B265983009A6365 /* ArticleDetail */,
 				1ECFBB6D2B249DD60001D732 /* Videos */,
 				1ECFBB6C2B249DD20001D732 /* Bookmarks */,
 				1ECFBB6B2B249DC70001D732 /* Profile */,
 				1ECFBB6A2B249DC30001D732 /* Home */,
 			);
-			path = Tabs;
+			path = Scene;
 			sourceTree = "<group>";
 		};
 		1ECFBB652B249D5E0001D732 /* Utils */ = {
@@ -246,6 +264,8 @@
 				1ECFBB712B249EAF0001D732 /* Chip.swift */,
 				1ECFBB742B24A3ED0001D732 /* StyledList.swift */,
 				1E285DCD2B26183B005B6DD1 /* RemoteImage.swift */,
+				1E21BECB2B2665F3009A6365 /* WebView.swift */,
+				1E21BECF2B266CD3009A6365 /* ArticleCardView.swift */,
 			);
 			path = Design;
 			sourceTree = "<group>";
@@ -338,9 +358,13 @@
 				1E285DB32B25DE59005B6DD1 /* Encodable+Extension.swift in Sources */,
 				1ECFBB722B249EAF0001D732 /* Chip.swift in Sources */,
 				1ECFBB6F2B249DE90001D732 /* ProfileView.swift in Sources */,
+				1E21BECE2B266A27009A6365 /* ArticleDetailRequest.swift in Sources */,
 				1E285DCE2B26183B005B6DD1 /* RemoteImage.swift in Sources */,
 				1E285DBB2B25DE71005B6DD1 /* HTTPHeaders.swift in Sources */,
+				1E21BECC2B2665F3009A6365 /* WebView.swift in Sources */,
 				1E285DB22B25DE59005B6DD1 /* ParameterEncoding.swift in Sources */,
+				1E21BED02B266CD3009A6365 /* ArticleCardView.swift in Sources */,
+				1E21BECA2B26598D009A6365 /* ArticleDetailView.swift in Sources */,
 				1E285DD22B262022005B6DD1 /* String+Extension.swift in Sources */,
 				1ECFBB562B249CFA0001D732 /* GelecekBilimdeAppApp.swift in Sources */,
 				1E285DBC2B25DE71005B6DD1 /* HTTPHeader.swift in Sources */,

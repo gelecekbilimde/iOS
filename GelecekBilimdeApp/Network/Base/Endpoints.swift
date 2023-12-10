@@ -13,10 +13,12 @@ enum Endpoints {
         static let base = "https://www.gelecekbilimde.net/wp-json/wp/v2"
         
         case posts
+        case postDetail(Int)
         
         var endpoint: String {
             switch self {
             case .posts: "/posts"
+            case .postDetail(let id): "/posts/\(id)"
             }
         }
     }
