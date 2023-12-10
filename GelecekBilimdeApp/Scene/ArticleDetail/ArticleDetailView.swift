@@ -30,7 +30,7 @@ final class ArticleDetailService: ObservableObject {
         }
     }
     
-    func htmlContent(content: String, imageUrl: String) -> String {
+    func htmlContent(content: String) -> String {
             """
             <html>
             <head>
@@ -40,7 +40,6 @@ final class ArticleDetailService: ObservableObject {
             </style>
             </head>
             <body style="background-color: white;font-family:Arial">
-            <img src="\(imageUrl)"/>
             \(content)
             </body>
             </html>
@@ -51,21 +50,41 @@ final class ArticleDetailService: ObservableObject {
 struct ArticleDetailView: View {
     
     @StateObject var service: ArticleDetailService
+    @State var size: CGSize = .zero
     
     init(id: Int) {
         self._service = .init(wrappedValue: .init(id: id))
     }
     
     var body: some View {
-        VStack {
+        ScrollView {
             if let article = service.article,
                let content = article.content?.rendered {
-                WebView(htmlString: service.htmlContent(content: content, imageUrl: article.coverUrl?.absoluteString ?? ""))
+                RemoteImage(url: article.coverUrl) {
+                    $0.scaledToFill()
+                } placeholder: {
+                    ZStack {
+                        Color.gray
+                        Image(systemName: "bookmark")
+                    }
+                }
+                .aspectRatio(CGSize(width: 16, height: 9), contentMode: .fill)
+                .frame(maxWidth: .infinity, maxHeight: 210)
+                WebView(htmlString: service.htmlContent(content: content), size: $size)
+                    .frame(
+                        minWidth: 0,
+                        maxWidth: .infinity,
+                        minHeight: 0,
+                        idealHeight: size.height,
+                        maxHeight: .infinity
+                    )
             } else {
                 ProgressView()
                     
             }
         }
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             await service.retrieveContent()
         }
