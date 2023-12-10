@@ -30,7 +30,7 @@ struct HomeView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 12))
 
                             VStack(alignment: .leading) {
-                                Text( "\(article.title?.rendered ?? "")")
+                                Text( "\(article.title ?? "")")
                                     .font(.headline)
                             }
                         }

@@ -23,7 +23,7 @@ struct ArticleListRequest: Requestable {
 struct Article: Decodable {
     let id: Int
 //    let date: Date?
-    let title: Rendered?
+    let title: String?
     let featuredImageUrls: [String: [FeaturedImageURL]]?
     
     enum CodingKeys: String, CodingKey {
@@ -41,10 +41,12 @@ struct Article: Decodable {
         return URL(string: str)
     }
     
-//    @MainActor
-//    var titleConverted: String? {
-//        title?.rendered?.convertHTMLEntities()
-//    }
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(Int.self, forKey: .id)
+        self.title = try container.decodeIfPresent(Rendered.self, forKey: .title)?.rendered?.convertHTMLEntities()
+        self.featuredImageUrls = try container.decodeIfPresent([String : [FeaturedImageURL]].self, forKey: .featuredImageUrls)
+    }
 }
 
 struct Rendered: Decodable {
