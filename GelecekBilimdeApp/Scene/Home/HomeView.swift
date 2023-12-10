@@ -50,7 +50,7 @@ struct HomeView: View {
             .navigationTitle("Ana sayfa")
         }
         .task {
-            await service.retrieveData()
+            await service.fetchFirstPage()
         }
     }
 }

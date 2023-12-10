@@ -20,7 +20,11 @@ struct ArticleListRequest: Requestable {
     }
 }
 
-struct Article: Decodable {
+struct Article: Decodable, Hashable {
+    static func == (lhs: Article, rhs: Article) -> Bool {
+        lhs.id == rhs.id
+    }
+    
     let id: Int
 //    let date: Date?
     let title: String?
@@ -55,11 +59,11 @@ struct Article: Decodable {
     }
 }
 
-struct Rendered: Decodable {
+struct Rendered: Decodable, Hashable {
     let rendered: String?
 }
 
-enum FeaturedImageURL: Codable {
+enum FeaturedImageURL: Codable, Hashable {
     case bool(Bool)
     case integer(Int)
     case string(String)

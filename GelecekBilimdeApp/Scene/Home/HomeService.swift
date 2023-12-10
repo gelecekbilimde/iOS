@@ -12,8 +12,10 @@ final class HomeService: ObservableObject {
     
     @Published var selectedCategory: Category? = nil
     @Published var articles: [Article] = []
+    @Published var isLoading: Bool = false
     
     @Published var cursor: Int? = nil
+    @Published var isFetchedFirstPage: Bool = false
     var page: Int = 1
     
     private(set) var cancellables: Set<AnyCancellable> = .init()
@@ -25,28 +27,50 @@ final class HomeService: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { nextCursor in
                 // fetch nextPage
+                Task { @MainActor in
+                    await self.fetchNextPageIfNeeded(nextCursor)
+                }
             }
             .store(in: &cancellables)
     }
     
     @MainActor
-    func retrieveData(page: Int) async {
-        let request = ArticleListRequest(page: page, category: nil)
+    func fetchFirstPage() async {
+        guard !isFetchedFirstPage else { return }
+        defer { isFetchedFirstPage = true }
+
+        await retrieveData()
+    }
+    
+    @MainActor
+    func retrieveData() async {
+        isLoading = true
+        defer { isLoading = false }
+        let request = ArticleListRequest(page: self.page, category: nil)
         
         do {
+            print("requesting page: \(page)")
             let data: [Article] = try await BaseAPI.shared.execute(request: request.urlRequest())
             self.articles.append(contentsOf: data)
             self.page += 1
+            print("next page value is \(page)")
         } catch {
             print(error)
         }
     }
     
     @MainActor
-    func fetchNextPageIfNeeded(_ cursor: Int) {
+    func fetchNextPageIfNeeded(_ cursor: Int) async {
         guard let index = articles.firstIndex(where: { $0.id == cursor }) else { return }
         
         // threshold = 3 check
-        
+        let threshold: Int = 3
+        if index + threshold > articles.count {
+            // request
+            // TODO: prevent double fetch
+            await retrieveData()
+        } else {
+            return
+        }
     }
 }
