@@ -30,7 +30,7 @@ final class ArticleDetailService: ObservableObject {
         }
     }
     
-    func htmlContent(content: String) -> String {
+    func htmlContent(content: String, imageUrl: String) -> String {
             """
             <html>
             <head>
@@ -40,6 +40,7 @@ final class ArticleDetailService: ObservableObject {
             </style>
             </head>
             <body style="background-color: white;font-family:Arial">
+            <img src="\(imageUrl)"/>
             \(content)
             </body>
             </html>
@@ -56,14 +57,17 @@ struct ArticleDetailView: View {
     }
     
     var body: some View {
-        if let article = service.article,
-           let content = article.content?.rendered {
-            WebView(htmlString: service.htmlContent(content: content))
-        } else {
-            ProgressView()
-                .task {
-                    await service.retrieveContent()
-                }
+        VStack {
+            if let article = service.article,
+               let content = article.content?.rendered {
+                WebView(htmlString: service.htmlContent(content: content, imageUrl: article.coverUrl?.absoluteString ?? ""))
+            } else {
+                ProgressView()
+                    
+            }
+        }
+        .task {
+            await service.retrieveContent()
         }
     }
 }

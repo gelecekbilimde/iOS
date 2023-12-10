@@ -47,7 +47,6 @@ struct HomeView: View {
                 }
             }
             .navigationTitle("Ana sayfa")
-//            .navigationBarTitleDisplayMode(.inline)
         }
         .task {
             await service.retrieveData()
