@@ -15,10 +15,26 @@ struct HomeView: View {
         NavigationView {
             StyledList {
                 Section {
-                    Color.red
-                        .frame(height: 500)
-                    Color.red
-                        .frame(height: 500)
+                    ForEach(service.articles, id: \.id) { article in
+                        VStack(alignment: .leading, spacing: 12) {
+                            RemoteImage(url: article.coverUrl) {
+                                $0.scaledToFill()
+                            } placeholder: {
+                                ZStack {
+                                    Color.gray
+                                    Image(systemName: "bookmark")
+                                }
+                            }
+                            .aspectRatio(CGSize(width: 16, height: 9), contentMode: .fill)
+                            .frame(maxWidth: .infinity, maxHeight: 172)
+                            .clipped()
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+
+                            Text("\(article.title?.rendered ?? "")")
+                                .font(.headline)
+                        }
+                        .padding(.vertical, 16)
+                    }
                 } header: {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 4) {

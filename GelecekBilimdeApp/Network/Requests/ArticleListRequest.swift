@@ -20,13 +20,63 @@ struct ArticleListRequest: Requestable {
     }
 }
 
-struct ArticleListResponse: Decodable {
+struct Article: Decodable {
     let id: Int
-//    let date: Date
-//    let title: Rendered
+//    let date: Date?
+    let title: Rendered?
+    let featuredImageUrls: [String: [FeaturedImageURL]]?
+    
+    enum CodingKeys: String, CodingKey {
+        case id, title
+        case featuredImageUrls = "featured_image_urls"
+    }
+    
+    var coverUrl: URL? {
+        guard let featuredImageUrls,
+              let thumbnail = featuredImageUrls["thumbnail"],
+              case .string(let str) = thumbnail.first
+        else { return nil }
+        
+        
+        return URL(string: str)
+    }
 }
 
 struct Rendered: Decodable {
     let rendered: String?
 }
 
+enum FeaturedImageURL: Codable {
+    case bool(Bool)
+    case integer(Int)
+    case string(String)
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if let x = try? container.decode(Bool.self) {
+            self = .bool(x)
+            return
+        }
+        if let x = try? container.decode(Int.self) {
+            self = .integer(x)
+            return
+        }
+        if let x = try? container.decode(String.self) {
+            self = .string(x)
+            return
+        }
+        throw DecodingError.typeMismatch(FeaturedImageURL.self, DecodingError.Context(codingPath: decoder.codingPath, debugDescription: "Wrong type for FeaturedImageURL"))
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case .bool(let x):
+            try container.encode(x)
+        case .integer(let x):
+            try container.encode(x)
+        case .string(let x):
+            try container.encode(x)
+        }
+    }
+}
