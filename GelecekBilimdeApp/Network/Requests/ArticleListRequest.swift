@@ -26,14 +26,14 @@ struct Article: Decodable, Hashable {
     }
     
     let id: Int
-//    let date: Date?
+    let date: Date?
     let title: String?
     let featuredImageUrls: [String: [FeaturedImageURL]]?
     let description: String?
     let content: Rendered?
     
     enum CodingKeys: String, CodingKey {
-        case id, title
+        case id, title, date
         case featuredImageUrls = "featured_image_urls"
         case excerpt
         case content
@@ -53,6 +53,7 @@ struct Article: Decodable, Hashable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.id = try container.decode(Int.self, forKey: .id)
         self.title = try container.decodeIfPresent(Rendered.self, forKey: .title)?.rendered?.convertHTMLEntities()
+        self.date = try DateFormatter.apiFormatter.date(from: container.decodeIfPresent(String.self, forKey: .date) ?? "")
         self.featuredImageUrls = try container.decodeIfPresent([String : [FeaturedImageURL]].self, forKey: .featuredImageUrls)
         self.description = try container.decodeIfPresent(Rendered.self, forKey: .excerpt)?.rendered?.convertHTMLEntities()
         self.content = try container.decodeIfPresent(Rendered.self, forKey: .content)

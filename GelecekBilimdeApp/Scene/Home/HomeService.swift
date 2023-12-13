@@ -14,11 +14,12 @@ final class HomeService: ObservableObject {
     @Published var selectedCategory: Category? = nil
     @Published var articles: [Article] = []
     @Published var isLoading: Bool = false
+    @Published var error: Error? = nil
     
     @Published var cursor: Int? = nil
     @Published var isFetchedFirstPage: Bool = false
     @Published var fetchingNextPage: Bool = false
-    var page: Int = 1
+    private(set) var page: Int = 1
     
     private(set) var cancellables: Set<AnyCancellable> = .init()
     
@@ -57,7 +58,7 @@ final class HomeService: ObservableObject {
             self.page += 1
             print("next page value is \(page)")
         } catch {
-            print(error)
+            self.error = error
         }
     }
     

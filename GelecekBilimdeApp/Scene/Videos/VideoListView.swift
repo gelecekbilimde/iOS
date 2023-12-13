@@ -9,7 +9,9 @@ import SwiftUI
 
 struct VideoListView: View {
     var body: some View {
-        Text("Hello, World!")
+        StyledList {
+            
+        }
     }
 }
 
