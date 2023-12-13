@@ -40,6 +40,9 @@
 		1ECFBB722B249EAF0001D732 /* Chip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECFBB712B249EAF0001D732 /* Chip.swift */; };
 		1ECFBB752B24A3ED0001D732 /* StyledList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECFBB742B24A3ED0001D732 /* StyledList.swift */; };
 		1ECFBB772B24A4D00001D732 /* BookmarkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECFBB762B24A4D00001D732 /* BookmarkView.swift */; };
+		1EDBC13C2B2A21B800DA6557 /* Collections in Frameworks */ = {isa = PBXBuildFile; productRef = 1EDBC13B2B2A21B800DA6557 /* Collections */; };
+		1EDBC13E2B2A21B800DA6557 /* DequeModule in Frameworks */ = {isa = PBXBuildFile; productRef = 1EDBC13D2B2A21B800DA6557 /* DequeModule */; };
+		1EDBC1402B2A21B800DA6557 /* OrderedCollections in Frameworks */ = {isa = PBXBuildFile; productRef = 1EDBC13F2B2A21B800DA6557 /* OrderedCollections */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -82,8 +85,11 @@
 			files = (
 				1E285DCA2B261832005B6DD1 /* NukeUI in Frameworks */,
 				1E285DC62B261832005B6DD1 /* Nuke in Frameworks */,
+				1EDBC13C2B2A21B800DA6557 /* Collections in Frameworks */,
 				1E285DC82B261832005B6DD1 /* NukeExtensions in Frameworks */,
 				1E285DCC2B261832005B6DD1 /* NukeVideo in Frameworks */,
+				1EDBC1402B2A21B800DA6557 /* OrderedCollections in Frameworks */,
+				1EDBC13E2B2A21B800DA6557 /* DequeModule in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -291,6 +297,9 @@
 				1E285DC72B261832005B6DD1 /* NukeExtensions */,
 				1E285DC92B261832005B6DD1 /* NukeUI */,
 				1E285DCB2B261832005B6DD1 /* NukeVideo */,
+				1EDBC13B2B2A21B800DA6557 /* Collections */,
+				1EDBC13D2B2A21B800DA6557 /* DequeModule */,
+				1EDBC13F2B2A21B800DA6557 /* OrderedCollections */,
 			);
 			productName = GelecekBilimdeApp;
 			productReference = 1ECFBB522B249CFA0001D732 /* GelecekBilimdeApp.app */;
@@ -322,6 +331,7 @@
 			mainGroup = 1ECFBB492B249CFA0001D732;
 			packageReferences = (
 				1E285DC42B261832005B6DD1 /* XCRemoteSwiftPackageReference "Nuke" */,
+				1EDBC13A2B2A21B800DA6557 /* XCRemoteSwiftPackageReference "swift-collections" */,
 			);
 			productRefGroup = 1ECFBB532B249CFA0001D732 /* Products */;
 			projectDirPath = "";
@@ -593,6 +603,14 @@
 				minimumVersion = 12.2.0;
 			};
 		};
+		1EDBC13A2B2A21B800DA6557 /* XCRemoteSwiftPackageReference "swift-collections" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-collections.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.5;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -615,6 +633,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 1E285DC42B261832005B6DD1 /* XCRemoteSwiftPackageReference "Nuke" */;
 			productName = NukeVideo;
+		};
+		1EDBC13B2B2A21B800DA6557 /* Collections */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1EDBC13A2B2A21B800DA6557 /* XCRemoteSwiftPackageReference "swift-collections" */;
+			productName = Collections;
+		};
+		1EDBC13D2B2A21B800DA6557 /* DequeModule */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1EDBC13A2B2A21B800DA6557 /* XCRemoteSwiftPackageReference "swift-collections" */;
+			productName = DequeModule;
+		};
+		1EDBC13F2B2A21B800DA6557 /* OrderedCollections */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1EDBC13A2B2A21B800DA6557 /* XCRemoteSwiftPackageReference "swift-collections" */;
+			productName = OrderedCollections;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

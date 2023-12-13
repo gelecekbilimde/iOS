@@ -7,6 +7,7 @@
 
 import Combine
 import SwiftUI
+import Collections
 
 final class HomeService: ObservableObject {
     
@@ -16,6 +17,7 @@ final class HomeService: ObservableObject {
     
     @Published var cursor: Int? = nil
     @Published var isFetchedFirstPage: Bool = false
+    @Published var fetchingNextPage: Bool = false
     var page: Int = 1
     
     private(set) var cancellables: Set<AnyCancellable> = .init()
@@ -61,16 +63,21 @@ final class HomeService: ObservableObject {
     
     @MainActor
     func fetchNextPageIfNeeded(_ cursor: Int) async {
-        guard let index = articles.firstIndex(where: { $0.id == cursor }) else { return }
+        guard !fetchingNextPage,
+            shouldFetchNextPage(cursor) else { return }
+        defer { fetchingNextPage = false }
+        await retrieveData()
+    }
+    
+    func shouldFetchNextPage(_ cursor: Int) -> Bool {
+        guard let itemIndex = articles.firstIndex(where: { $0.id == cursor }) else { return false }
         
         // threshold = 3 check
         let threshold: Int = 3
-        if index + threshold > articles.count {
-            // request
-            // TODO: prevent double fetch
-            await retrieveData()
-        } else {
-            return
-        }
+        let count = self.articles.count
+        let distance = self.articles.distance(from: itemIndex, to: articles.endIndex)
+        
+        let offset = threshold < count ? threshold : count - 1
+        return offset == (distance - 1)
     }
 }
