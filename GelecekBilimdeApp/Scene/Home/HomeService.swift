@@ -35,6 +35,8 @@ final class HomeService: ObservableObject {
                 }
             }
             .store(in: &cancellables)
+        
+        // TODO: Category Selection
     }
     
     @MainActor

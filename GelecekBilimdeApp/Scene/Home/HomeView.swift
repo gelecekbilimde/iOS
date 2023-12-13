@@ -26,18 +26,7 @@ struct HomeView: View {
                             .onAppear { service.cursor = article.id }
                     }
                 } header: {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 4) {
-                            ForEach(Category.allCases, id: \.self) { category in
-                                Text(category.description)
-                                    .chip()
-                            }
-                        }
-                        .padding(.horizontal, 16)
-                    }
-                    .padding(.vertical, 8)
-                    .foregroundStyle(.white)
-                    .listRowInsets(.init(top: 0, leading: 0, bottom: 0, trailing: 0))
+                    CategoryFilter(selectedCategory: $service.selectedCategory)
                 }
             }
             .toolbar {

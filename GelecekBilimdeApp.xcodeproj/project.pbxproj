@@ -43,6 +43,7 @@
 		1EDBC13C2B2A21B800DA6557 /* Collections in Frameworks */ = {isa = PBXBuildFile; productRef = 1EDBC13B2B2A21B800DA6557 /* Collections */; };
 		1EDBC13E2B2A21B800DA6557 /* DequeModule in Frameworks */ = {isa = PBXBuildFile; productRef = 1EDBC13D2B2A21B800DA6557 /* DequeModule */; };
 		1EDBC1402B2A21B800DA6557 /* OrderedCollections in Frameworks */ = {isa = PBXBuildFile; productRef = 1EDBC13F2B2A21B800DA6557 /* OrderedCollections */; };
+		1EDBC1422B2A450A00DA6557 /* CategoryFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EDBC1412B2A450A00DA6557 /* CategoryFilter.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -76,6 +77,7 @@
 		1ECFBB712B249EAF0001D732 /* Chip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chip.swift; sourceTree = "<group>"; };
 		1ECFBB742B24A3ED0001D732 /* StyledList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StyledList.swift; sourceTree = "<group>"; };
 		1ECFBB762B24A4D00001D732 /* BookmarkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkView.swift; sourceTree = "<group>"; };
+		1EDBC1412B2A450A00DA6557 /* CategoryFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryFilter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -272,6 +274,7 @@
 				1E285DCD2B26183B005B6DD1 /* RemoteImage.swift */,
 				1E21BECB2B2665F3009A6365 /* WebView.swift */,
 				1E21BECF2B266CD3009A6365 /* ArticleCardView.swift */,
+				1EDBC1412B2A450A00DA6557 /* CategoryFilter.swift */,
 			);
 			path = Design;
 			sourceTree = "<group>";
@@ -374,6 +377,7 @@
 				1E21BECC2B2665F3009A6365 /* WebView.swift in Sources */,
 				1E285DB22B25DE59005B6DD1 /* ParameterEncoding.swift in Sources */,
 				1E21BED02B266CD3009A6365 /* ArticleCardView.swift in Sources */,
+				1EDBC1422B2A450A00DA6557 /* CategoryFilter.swift in Sources */,
 				1E21BECA2B26598D009A6365 /* ArticleDetailView.swift in Sources */,
 				1E285DD22B262022005B6DD1 /* String+Extension.swift in Sources */,
 				1ECFBB562B249CFA0001D732 /* GelecekBilimdeAppApp.swift in Sources */,
