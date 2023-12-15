@@ -27,6 +27,7 @@ struct HomeView: View {
                     }
                 } header: {
                     CategoryFilter(selectedCategory: $service.selectedCategory)
+                        .animation(.easeInOut, value: service.selectedCategory)
                 }
             }
             .toolbar {

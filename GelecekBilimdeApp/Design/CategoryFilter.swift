@@ -7,34 +7,54 @@
 
 import SwiftUI
 
+
 struct CategoryFilter: View {
     
     @Binding var selectedCategory: Category?
     
+    var categoryOrder: [Category] {
+        let categories = Category.allCases.map { ($0, selectedCategory == $0 )}
+          
+        return [
+            categories.filter { $1 },
+            categories.filter { !$1 }
+        ].flatMap { $0.map { $0.0}}
+    }
+    
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 4) {
-                ForEach(Category.allCases, id: \.self) { category in
-                    Button {
-                        if category == selectedCategory {
-                            selectedCategory = nil
-                        } else {
-                            selectedCategory = category
+        ScrollViewReader { scroll in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 4) {
+                    ForEach(categoryOrder, id: \.self) { category in
+                        Button {
+                            if category == selectedCategory {
+                                selectedCategory = nil
+                            } else {
+                                selectedCategory = category
+                            }
+                        } label: {
+                            Text(category.description)
+                                .chip(bgColor: selectedCategory == category ? .green: .blue)
                         }
-                    } label: {
-                        Text(category.description)
-                            .chip(bgColor: selectedCategory == category ? .green: .blue)
+                        .id(category)
                     }
                 }
+                .padding(.horizontal, 16)
             }
-            .padding(.horizontal, 16)
+            .onChange(of: selectedCategory, {
+                if let selectedCategory {
+                    scroll.scrollTo(selectedCategory)
+                }
+            })
+            .padding(.vertical, 8)
+            .foregroundStyle(.white)
         }
-        .padding(.vertical, 8)
-        .foregroundStyle(.white)
         .listRowInsets(.init(top: 0, leading: 0, bottom: 0, trailing: 0))
     }
 }
 
 #Preview {
-    CategoryFilter(selectedCategory: .constant(.anthropology))
+   
+    
+    CategoryFilter(selectedCategory: .constant(.astronomy))
 }
