@@ -15,8 +15,16 @@ struct CategoryFilter: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 4) {
                 ForEach(Category.allCases, id: \.self) { category in
-                    Text(category.description)
-                        .chip()
+                    Button {
+                        if category == selectedCategory {
+                            selectedCategory = nil
+                        } else {
+                            selectedCategory = category
+                        }
+                    } label: {
+                        Text(category.description)
+                            .chip(bgColor: selectedCategory == category ? .green: .blue)
+                    }
                 }
             }
             .padding(.horizontal, 16)
