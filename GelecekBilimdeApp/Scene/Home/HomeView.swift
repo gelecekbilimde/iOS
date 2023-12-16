@@ -24,11 +24,14 @@ struct HomeView: View {
                                 })
                             )
                             .onAppear { service.cursor = article.id }
+                            .if(service.isLoading) { $0.redacted(reason: .placeholder)}
                     }
                 } header: {
                     CategoryFilter(selectedCategory: $service.selectedCategory)
                         .animation(.easeInOut, value: service.selectedCategory)
+                        .id("filter")
                 }
+                
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -38,9 +41,10 @@ struct HomeView: View {
                 }
             }
             .navigationTitle("Ana sayfa")
-        }
-        .task {
-            await service.fetchFirstPage()
+            .navigationBarTitleDisplayMode(.inline)
+            .task {
+                await service.fetchInitialData()
+            }
         }
     }
 }
@@ -48,3 +52,5 @@ struct HomeView: View {
 #Preview {
     HomeView()
 }
+
+

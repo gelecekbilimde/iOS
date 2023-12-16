@@ -19,7 +19,7 @@ final class HomeService: ObservableObject {
     @Published var cursor: Int? = nil
     @Published var isFetchedFirstPage: Bool = false
     @Published var fetchingNextPage: Bool = false
-    private(set) var page: Int = 1
+    @Published private(set) var page: Int = 1
     
     private(set) var cancellables: Set<AnyCancellable> = .init()
     
@@ -36,32 +36,59 @@ final class HomeService: ObservableObject {
             }
             .store(in: &cancellables)
         
-        // TODO: Category Selection
+        $selectedCategory
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { newCategory in
+                Task { @MainActor in
+                    await self.fetchAfterCategoryChange(newCategory: newCategory)
+                }
+            }
+            .store(in: &cancellables)
     }
     
     @MainActor
-    func fetchFirstPage() async {
+    func fetchInitialData() async {
         guard !isFetchedFirstPage else { return }
         defer { isFetchedFirstPage = true }
+        
+        isLoading = true
+        defer { isLoading = false }
 
         await retrieveData()
     }
     
     @MainActor
-    func retrieveData() async {
+    func fetchAfterCategoryChange(newCategory: Category?) async {
         isLoading = true
         defer { isLoading = false }
-        let request = ArticleListRequest(page: self.page, category: nil)
-        
+        self.page = 1
+        do {
+            let data: [Article] = try await fetchData(for: self.page, for: newCategory)
+            self.articles = data
+        } catch {
+            self.error = error
+        }
+    }
+    
+    @MainActor
+    func retrieveData() async {
         do {
             print("requesting page: \(page)")
-            let data: [Article] = try await BaseAPI.shared.execute(request: request.urlRequest())
+            let data = try await fetchData(for: self.page, for: self.selectedCategory)
             self.articles.append(contentsOf: data)
             self.page += 1
             print("next page value is \(page)")
         } catch {
             self.error = error
         }
+    }
+    
+    func fetchData(for page: Int, for category: Category?) async throws -> [Article] {
+        let request = ArticleListRequest(page: page, categories: category?.rawValue)
+        
+        let data: [Article] = try await BaseAPI.shared.execute(request: request.urlRequest())
+        return data
     }
     
     @MainActor

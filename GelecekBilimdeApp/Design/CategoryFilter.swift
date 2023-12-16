@@ -25,6 +25,8 @@ struct CategoryFilter: View {
         ScrollViewReader { scroll in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
+                    Color.clear
+                        .id("scroll")
                     ForEach(categoryOrder, id: \.self) { category in
                         Button {
                             if category == selectedCategory {
@@ -36,14 +38,13 @@ struct CategoryFilter: View {
                             Text(category.description)
                                 .chip(bgColor: selectedCategory == category ? .green: .blue)
                         }
-                        .id(category)
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.trailing, 16)
             }
             .onChange(of: selectedCategory, {
                 if let selectedCategory {
-                    scroll.scrollTo(selectedCategory)
+                    scroll.scrollTo("scroll", anchor: .leading)
                 }
             })
             .padding(.vertical, 8)

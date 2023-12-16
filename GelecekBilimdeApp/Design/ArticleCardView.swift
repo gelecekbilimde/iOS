@@ -18,7 +18,7 @@ struct ArticleCardView: View {
             } placeholder: {
                 ZStack {
                     Color.gray
-                    Image(systemName: "bookmark")
+                    Image(systemName: "placeholdertext.fill")
                 }
             }
             .aspectRatio(CGSize(width: 16, height: 9), contentMode: .fill)
@@ -27,15 +27,27 @@ struct ArticleCardView: View {
             .clipShape(RoundedRectangle(cornerRadius: 12))
 
             VStack(alignment: .leading) {
-                if let date = article.date {
-                    Text("\(date.formatted())")
-                        .font(.caption)
+                HStack {
+                    if let date = article.date {
+                        Text("\(date.formatted())")
+                            .font(.caption)
+                    }
+                    Spacer()
+                    if let authorInfo = article.authorInfo,
+                       let name = authorInfo.name {
+                        HStack(spacing: 2) {
+                            Image(systemName: "person")
+                            Text(name)
+                                .font(.caption2)
+                        }
+                    }
                 }
                 
                 Text( "\(article.title ?? "")")
                     .font(.headline)
                 Text( "\(article.description ?? "")")
                     .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 8)
@@ -43,12 +55,7 @@ struct ArticleCardView: View {
     }
 }
 
-//#Preview {
-//    ArticleCardView()
-//}
-
 extension DateFormatter {
-    
     static let apiFormatter = getApiFormatter()
 }
 

@@ -9,7 +9,7 @@ import Foundation
 
 struct ArticleListRequest: Requestable {
     let page: Int? 
-    let category: String?
+    let categories: Int?
 
     func urlRequest() throws -> URLRequest {
         try ApiServiceProvider.returnUrlRequest(
@@ -31,12 +31,14 @@ struct Article: Decodable, Hashable {
     let featuredImageUrls: [String: [FeaturedImageURL]]?
     let description: String?
     let content: Rendered?
+    let authorInfo: AuthorInfo?
     
     enum CodingKeys: String, CodingKey {
         case id, title, date
         case featuredImageUrls = "featured_image_urls"
         case excerpt
         case content
+        case authorInfo = "author_info"
     }
     
     var coverUrl: URL? {
@@ -57,11 +59,17 @@ struct Article: Decodable, Hashable {
         self.featuredImageUrls = try container.decodeIfPresent([String : [FeaturedImageURL]].self, forKey: .featuredImageUrls)
         self.description = try container.decodeIfPresent(Rendered.self, forKey: .excerpt)?.rendered?.convertHTMLEntities()
         self.content = try container.decodeIfPresent(Rendered.self, forKey: .content)
+        self.authorInfo = try container.decodeIfPresent(AuthorInfo.self, forKey: .authorInfo)
     }
 }
 
 struct Rendered: Decodable, Hashable {
     let rendered: String?
+}
+
+struct AuthorInfo: Decodable, Hashable {
+    let name: String?
+    let url: String?
 }
 
 enum FeaturedImageURL: Codable, Hashable {
