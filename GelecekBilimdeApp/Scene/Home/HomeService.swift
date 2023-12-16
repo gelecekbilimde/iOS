@@ -20,6 +20,7 @@ final class HomeService: ObservableObject {
     @Published var isFetchedFirstPage: Bool = false
     @Published var fetchingNextPage: Bool = false
     @Published private(set) var page: Int = 1
+    @Published var shouldScrollUp: Bool = false
     
     private(set) var cancellables: Set<AnyCancellable> = .init()
     
@@ -66,6 +67,7 @@ final class HomeService: ObservableObject {
         do {
             let data: [Article] = try await fetchData(for: self.page, for: newCategory)
             self.articles = data
+            shouldScrollUp = true
         } catch {
             self.error = error
         }

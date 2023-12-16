@@ -13,25 +13,38 @@ struct HomeView: View {
     
     var body: some View {
         NavigationView {
-            StyledList {
-                Section {
-                    ForEach(service.articles, id: \.id) { article in
-                        ArticleCardView(article: article)
-                            .background(
-                                NavigationLink(destination: ArticleDetailView(id: article.id), label: {
-                                    EmptyView()
-                                        .frame(width: 0)
-                                })
-                            )
-                            .onAppear { service.cursor = article.id }
-                            .if(service.isLoading) { $0.redacted(reason: .placeholder)}
+            ScrollViewReader { scroll in
+                StyledList {
+                    Section {
+                        EmptyView()
+                            .id("top")
+                        ForEach(service.articles, id: \.id) { article in
+                            ArticleCardView(article: article)
+                                .background(
+                                    NavigationLink(destination: ArticleDetailView(id: article.id), label: {
+                                        EmptyView()
+                                            .frame(width: 0)
+                                    })
+                                )
+                                .onAppear { service.cursor = article.id }
+                                .if(service.isLoading) { $0.redacted(reason: .placeholder)}
+                        }
+                    } header: {
+                        CategoryFilter(selectedCategory: $service.selectedCategory)
+                            .animation(.easeInOut, value: service.selectedCategory)
+                            .id("filter")
                     }
-                } header: {
-                    CategoryFilter(selectedCategory: $service.selectedCategory)
-                        .animation(.easeInOut, value: service.selectedCategory)
-                        .id("filter")
+                    
                 }
-                
+                .onChange(of: service.shouldScrollUp) { _, newValue in
+                    //
+                    if newValue {
+                        withAnimation {
+                            scroll.scrollTo("top", anchor: .bottom)
+                            service.shouldScrollUp = false
+                        }
+                    }
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -40,6 +53,7 @@ struct HomeView: View {
                         .frame(width: 48, height: 48)
                 }
             }
+            .animation(.easeInOut, value: service.articles)
             .navigationTitle("Ana sayfa")
             .navigationBarTitleDisplayMode(.inline)
             .task {
