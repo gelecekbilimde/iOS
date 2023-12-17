@@ -47,6 +47,14 @@ final class HomeService: ObservableObject {
                 }
             }
             .store(in: &cancellables)
+        
+        $selectedDate
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { newDate in
+                //
+            }
+            .store(in: &cancellables)
     }
     
     @MainActor
