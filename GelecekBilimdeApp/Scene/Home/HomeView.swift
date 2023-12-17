@@ -40,7 +40,7 @@ struct HomeView: View {
                 .onChange(of: service.shouldScrollUp) { _, newValue in
                     if newValue {
                         withAnimation {
-                            scroll.scrollTo("top", anchor: .bottom)
+//                            scroll.scrollTo("top")
                             service.shouldScrollUp = false
                         }
                     }

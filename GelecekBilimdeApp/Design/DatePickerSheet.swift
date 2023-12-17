@@ -9,18 +9,18 @@ import SwiftUI
 
 struct DatePickerSheet: View {
     
-    @Binding var bindedDate: Date
+    @Binding var bindedDate: Date?
     let title: String
     @State var internalDate: Date
     @Environment(\.dismiss) var dismiss
     
     init(
-        date: Binding<Date>,
+        date: Binding<Date?>,
         title: String
     ) {
         self._bindedDate = date
         self.title = title
-        self._internalDate = .init(initialValue: date.wrappedValue)
+        self._internalDate = .init(initialValue: date.wrappedValue ?? Date())
     }
     
     var dateRange: ClosedRange<Date> {
@@ -51,6 +51,16 @@ struct DatePickerSheet: View {
                         dismiss()
                     }, label: {
                         Text("Kaydet")
+                    })
+                }
+                
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(action: {
+                        //
+                        bindedDate = Date()
+                        dismiss()
+                    }, label: {
+                        Text("Temizle")
                     })
                 }
             }

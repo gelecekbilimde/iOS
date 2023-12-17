@@ -11,7 +11,7 @@ import Collections
 
 final class HomeService: ObservableObject {
     
-    @Published var selectedDate: Date = Date()
+    @Published var selectedDate: Date? = nil
     @Published var selectedCategory: Category? = nil
     @Published var articles: [Article] = []
     @Published var isLoading: Bool = false
@@ -43,7 +43,7 @@ final class HomeService: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { newCategory in
                 Task { @MainActor in
-                    await self.fetchAfterCategoryChange(newCategory: newCategory)
+                    await self.fetchAfterFilterChange(newCategory: newCategory, newDate: self.selectedDate)
                 }
             }
             .store(in: &cancellables)
@@ -52,7 +52,9 @@ final class HomeService: ObservableObject {
             .dropFirst()
             .receive(on: DispatchQueue.main)
             .sink { newDate in
-                //
+                Task { @MainActor in
+                    await self.fetchAfterFilterChange(newCategory: self.selectedCategory, newDate: newDate)
+                }
             }
             .store(in: &cancellables)
     }
@@ -69,12 +71,12 @@ final class HomeService: ObservableObject {
     }
     
     @MainActor
-    func fetchAfterCategoryChange(newCategory: Category?) async {
+    func fetchAfterFilterChange(newCategory: Category?, newDate: Date?) async {
         isLoading = true
         defer { isLoading = false }
         self.page = 1
         do {
-            let data: [Article] = try await fetchData(for: self.page, for: newCategory)
+            let data: [Article] = try await fetchData(for: self.page, for: newCategory, date: newDate)
             self.articles = data
             shouldScrollUp = true
         } catch {
@@ -86,7 +88,7 @@ final class HomeService: ObservableObject {
     func retrieveData() async {
         do {
             print("requesting page: \(page)")
-            let data = try await fetchData(for: self.page, for: self.selectedCategory)
+            let data = try await fetchData(for: self.page, for: self.selectedCategory, date: selectedDate)
             self.articles.append(contentsOf: data)
             self.page += 1
             print("next page value is \(page)")
@@ -95,8 +97,12 @@ final class HomeService: ObservableObject {
         }
     }
     
-    func fetchData(for page: Int, for category: Category?) async throws -> [Article] {
-        let request = ArticleListRequest(page: page, categories: category?.rawValue)
+    func fetchData(for page: Int, for category: Category?, date: Date?) async throws -> [Article] {
+        let request = ArticleListRequest(
+            page: page,
+            categories: category?.rawValue,
+            selectedDay: date
+        )
         
         let data: [Article] = try await BaseAPI.shared.execute(request: request.urlRequest())
         return data

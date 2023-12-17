@@ -10,6 +10,17 @@ import Foundation
 struct ArticleListRequest: Requestable {
     let page: Int? 
     let categories: Int?
+    let before: String?
+    let after: String?
+    
+    init(page: Int?, categories: Int?, selectedDay: Date?) {
+        self.page = page
+        self.categories = categories
+        
+        let selectedDayComponents = selectedDay?.gbAPIComponent()
+        self.before = selectedDayComponents?.before
+        self.after = selectedDayComponents?.after
+    }
 
     func urlRequest() throws -> URLRequest {
         try ApiServiceProvider.returnUrlRequest(
