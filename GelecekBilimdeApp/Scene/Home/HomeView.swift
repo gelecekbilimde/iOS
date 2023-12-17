@@ -10,6 +10,7 @@ import SwiftUI
 struct HomeView: View {
     
     @StateObject var service: HomeService = HomeService()
+    @State private var showDatePicker: Bool = false
     
     var body: some View {
         NavigationView {
@@ -37,7 +38,6 @@ struct HomeView: View {
                     
                 }
                 .onChange(of: service.shouldScrollUp) { _, newValue in
-                    //
                     if newValue {
                         withAnimation {
                             scroll.scrollTo("top", anchor: .bottom)
@@ -52,7 +52,18 @@ struct HomeView: View {
                         .resizable()
                         .frame(width: 48, height: 48)
                 }
+                
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showDatePicker = true
+                    } label: {
+                        Image(systemName: "calendar")
+                    }
+                }
             }
+            .sheet(isPresented: $showDatePicker, content: {
+                DatePickerSheet(date: $service.selectedDate, title: "Tarih secin")
+            })
             .animation(.easeInOut, value: service.articles)
             .navigationTitle("Ana sayfa")
             .navigationBarTitleDisplayMode(.inline)

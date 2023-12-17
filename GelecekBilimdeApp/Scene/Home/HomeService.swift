@@ -11,6 +11,7 @@ import Collections
 
 final class HomeService: ObservableObject {
     
+    @Published var selectedDate: Date = Date()
     @Published var selectedCategory: Category? = nil
     @Published var articles: [Article] = []
     @Published var isLoading: Bool = false
