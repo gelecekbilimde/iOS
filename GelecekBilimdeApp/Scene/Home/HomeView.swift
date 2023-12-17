@@ -32,6 +32,7 @@ struct HomeView: View {
                                     .if(service.isLoading) { $0.redacted(reason: .placeholder)}
                             }
                         } else if !service.isLoading {
+                            // TODO:  Maybe a better icon?
                             ContentUnavailableView("Herhangi bir sonuc bulunamadi", systemImage: "magnifyingglass")
                         }
                     } header: {
