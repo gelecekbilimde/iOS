@@ -42,7 +42,7 @@ struct CategoryFilter: View {
                 }
                 .padding(.trailing, 16)
             }
-            .onChange(of: selectedCategory, {
+            .onChange(of: selectedCategory, perform: { _ in
                 if let selectedCategory {
                     scroll.scrollTo("scroll", anchor: .leading)
                 }

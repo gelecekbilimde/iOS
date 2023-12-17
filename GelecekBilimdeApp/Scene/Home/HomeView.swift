@@ -33,7 +33,18 @@ struct HomeView: View {
                             }
                         } else if !service.isLoading {
                             // TODO:  Maybe a better icon?
-                            ContentUnavailableView("Herhangi bir sonuc bulunamadi", systemImage: "magnifyingglass")
+                            if #available(iOS 17.0, *) {
+                                ContentUnavailableView("Herhangi bir sonuc bulunamadi", systemImage: "magnifyingglass")
+                            } else {
+                                VStack {
+                                    Image(systemName: "magnifyingglass")
+                                        .resizable()
+                                        .frame(width: 56, height: 56)
+                                    Text("Herhangi bir sonuc bulunamadi")
+                                        .font(.title)
+                                }
+                                .frame(maxWidth: .infinity)
+                            }
                         }
                     } header: {
                         CategoryFilter(selectedCategory: $service.selectedCategory)
@@ -42,7 +53,7 @@ struct HomeView: View {
                     }
                     
                 }
-                .onChange(of: service.shouldScrollUp) { _, newValue in
+                .onChange(of: service.shouldScrollUp, perform: { newValue in
                     if newValue {
                         withAnimation {
                             // TODO: It breaks the app? investigate
@@ -50,7 +61,7 @@ struct HomeView: View {
                             service.shouldScrollUp = false
                         }
                     }
-                }
+                })
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
