@@ -57,7 +57,7 @@ struct DatePickerSheet: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(action: {
                         //
-                        bindedDate = Date()
+                        bindedDate = nil
                         dismiss()
                     }, label: {
                         Text("Temizle")

@@ -13,7 +13,7 @@ final class HomeService: ObservableObject {
     
     @Published var selectedDate: Date? = nil
     @Published var selectedCategory: Category? = nil
-    @Published var articles: [Article] = []
+    @Published var articles: OrderedSet<Article> = []
     @Published var isLoading: Bool = false
     @Published var error: Error? = nil
     
@@ -77,7 +77,7 @@ final class HomeService: ObservableObject {
         self.page = 1
         do {
             let data: [Article] = try await fetchData(for: self.page, for: newCategory, date: newDate)
-            self.articles = data
+            self.articles = .init(data)
             shouldScrollUp = true
         } catch {
             self.error = error
@@ -117,7 +117,8 @@ final class HomeService: ObservableObject {
     }
     
     func shouldFetchNextPage(_ cursor: Int) -> Bool {
-        guard let itemIndex = articles.firstIndex(where: { $0.id == cursor }) else { return false }
+        guard articles.count > 5,
+            let itemIndex = articles.firstIndex(where: { $0.id == cursor }) else { return false }
         
         // threshold = 3 check
         let threshold: Int = 3
