@@ -19,16 +19,20 @@ struct HomeView: View {
                     Section {
                         EmptyView()
                             .id("top")
-                        ForEach(service.articles, id: \.id) { article in
-                            ArticleCardView(article: article)
-                                .background(
-                                    NavigationLink(destination: ArticleDetailView(id: article.id), label: {
-                                        EmptyView()
-                                            .frame(width: 0)
-                                    })
-                                )
-                                .onAppear { service.cursor = article.id }
-                                .if(service.isLoading) { $0.redacted(reason: .placeholder)}
+                        if !service.articles.isEmpty {
+                            ForEach(service.articles, id: \.id) { article in
+                                ArticleCardView(article: article)
+                                    .background(
+                                        NavigationLink(destination: ArticleDetailView(id: article.id), label: {
+                                            EmptyView()
+                                                .frame(width: 0)
+                                        })
+                                    )
+                                    .onAppear { service.cursor = article.id }
+                                    .if(service.isLoading) { $0.redacted(reason: .placeholder)}
+                            }
+                        } else if !service.isLoading {
+                            ContentUnavailableView("Herhangi bir sonuc bulunamadi", systemImage: "magnifyingglass")
                         }
                     } header: {
                         CategoryFilter(selectedCategory: $service.selectedCategory)
@@ -40,6 +44,7 @@ struct HomeView: View {
                 .onChange(of: service.shouldScrollUp) { _, newValue in
                     if newValue {
                         withAnimation {
+                            // TODO: It breaks the app? investigate
 //                            scroll.scrollTo("top")
                             service.shouldScrollUp = false
                         }
