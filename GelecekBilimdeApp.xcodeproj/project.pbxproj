@@ -33,6 +33,7 @@
 		1E285DCE2B26183B005B6DD1 /* RemoteImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DCD2B26183B005B6DD1 /* RemoteImage.swift */; };
 		1E285DD02B261F24005B6DD1 /* VideoListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DCF2B261F24005B6DD1 /* VideoListView.swift */; };
 		1E285DD22B262022005B6DD1 /* String+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DD12B262022005B6DD1 /* String+Extension.swift */; };
+		1E75BFE92B373E710091610A /* LocalStorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E75BFE82B373E710091610A /* LocalStorageManager.swift */; };
 		1E9E251A2B2EF92700A55599 /* DatePickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E9E25192B2EF92700A55599 /* DatePickerSheet.swift */; };
 		1E9E251C2B2F235E00A55599 /* Date+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E9E251B2B2F235E00A55599 /* Date+Extensions.swift */; };
 		1ECFBB562B249CFA0001D732 /* GelecekBilimdeAppApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECFBB552B249CFA0001D732 /* GelecekBilimdeAppApp.swift */; };
@@ -72,6 +73,7 @@
 		1E285DCD2B26183B005B6DD1 /* RemoteImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteImage.swift; sourceTree = "<group>"; };
 		1E285DCF2B261F24005B6DD1 /* VideoListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoListView.swift; sourceTree = "<group>"; };
 		1E285DD12B262022005B6DD1 /* String+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Extension.swift"; sourceTree = "<group>"; };
+		1E75BFE82B373E710091610A /* LocalStorageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocalStorageManager.swift; path = ../../../../Documents/LocalStorageManager.swift; sourceTree = "<group>"; };
 		1E9E25192B2EF92700A55599 /* DatePickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatePickerSheet.swift; sourceTree = "<group>"; };
 		1E9E251B2B2F235E00A55599 /* Date+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Date+Extensions.swift"; sourceTree = "<group>"; };
 		1ECFBB522B249CFA0001D732 /* GelecekBilimdeApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GelecekBilimdeApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -154,6 +156,14 @@
 			path = Requests;
 			sourceTree = "<group>";
 		};
+		1E75BFE72B373E5C0091610A /* Persistency */ = {
+			isa = PBXGroup;
+			children = (
+				1E75BFE82B373E710091610A /* LocalStorageManager.swift */,
+			);
+			path = Persistency;
+			sourceTree = "<group>";
+		};
 		1ECFBB492B249CFA0001D732 = {
 			isa = PBXGroup;
 			children = (
@@ -234,6 +244,7 @@
 		1ECFBB672B249D640001D732 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				1E75BFE72B373E5C0091610A /* Persistency */,
 				1E285DA12B24ACD2005B6DD1 /* Models */,
 				1E285DAB2B25DDC7005B6DD1 /* AppLoger.swift */,
 				1E285DD12B262022005B6DD1 /* String+Extension.swift */,
@@ -386,6 +397,7 @@
 				1E285DBB2B25DE71005B6DD1 /* HTTPHeaders.swift in Sources */,
 				1E21BECC2B2665F3009A6365 /* WebView.swift in Sources */,
 				1E9E251A2B2EF92700A55599 /* DatePickerSheet.swift in Sources */,
+				1E75BFE92B373E710091610A /* LocalStorageManager.swift in Sources */,
 				1E285DB22B25DE59005B6DD1 /* ParameterEncoding.swift in Sources */,
 				1E21BED02B266CD3009A6365 /* ArticleCardView.swift in Sources */,
 				1EDBC1422B2A450A00DA6557 /* CategoryFilter.swift in Sources */,
