@@ -28,19 +28,24 @@ struct ArticleCardView: View {
 
             VStack(alignment: .leading) {
                 HStack {
-                    if let date = article.date {
-                        Text("\(date.formatted())")
-                            .font(.caption)
-                    }
-                    Spacer()
-                    if let authorInfo = article.authorInfo,
-                       let name = authorInfo.name {
-                        HStack(spacing: 2) {
-                            Image(systemName: "person")
-                            Text(name)
-                                .font(.caption2)
+                    VStack(alignment: .leading) {
+                        if let authorInfo = article.authorInfo,
+                           let name = authorInfo.name {
+                            HStack(spacing: 2) {
+                                Image(systemName: "person")
+                                Text(name)
+                                    .font(.caption2)
+                            }
+                        }
+                        if let date = article.date {
+                            Text("\(date.formatted())")
+                                .font(.caption)
                         }
                     }
+                    
+                Spacer()
+                    
+                Image(systemName: "bookmark")
                 }
                 
                 Text( "\(article.title ?? "")")
