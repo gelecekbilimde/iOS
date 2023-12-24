@@ -6,11 +6,59 @@
 //
 
 import Foundation
+import RealmSwift
+
+class BookmarkItem: Object {
+    @Persisted(primaryKey: true) var _id: Int
+    @Persisted var date: Date?
+    @Persisted var title: String?
+    @Persisted var imgUrl: String?
+    @Persisted var authorName: String?
+    @Persisted var content: String?
+    @Persisted var subDescription: String?
+    
+    convenience init(article: Article) {
+        self.init()
+        self.__id = .init(wrappedValue: article.id)
+        self.date = article.date
+        self.title = article.title
+        self.imgUrl = article.coverUrl?.absoluteString
+        self.content = article.content?.rendered
+        self.subDescription = article.description
+    }
+}
 
 final class LocalStorageManager {
     
     static let shared = LocalStorageManager()
     private init() { }
     
+    @MainActor
+    func addToBookmarks(_ article: Article) async throws {
+        let realm = try await Realm(actor: MainActor.shared)
+
+        try await realm.asyncWrite {
+            realm.add(BookmarkItem(article: article))
+        }
+    }
     
+    @MainActor
+    func deleteFromBookmarks(_ article: Article) async throws {
+        let realm = try await Realm(actor: MainActor.shared)
+        
+        let bookmarkItem = BookmarkItem(article: article)
+        
+        try await realm.asyncWrite {
+            realm.delete(bookmarkItem)
+        }
+    }
+    
+    @MainActor
+    func deleteFromBookmarks(_ bookmarkItem: BookmarkItem) async throws {
+        let realm = try await Realm(actor: MainActor.shared)
+
+        try await realm.asyncWrite {
+            realm.delete(bookmarkItem)
+        }
+    }
 }

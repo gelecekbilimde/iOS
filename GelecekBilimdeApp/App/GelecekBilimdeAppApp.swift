@@ -6,9 +6,10 @@
 //
 
 import SwiftUI
+import RealmSwift
 
 @main
-struct GelecekBilimdeAppApp: App {
+struct GelecekBilimdeAppApp: SwiftUI.App {
     var body: some Scene {
         WindowGroup {
             TabView {
@@ -25,5 +26,6 @@ struct GelecekBilimdeAppApp: App {
                     .tabItem { Image(systemName: "person") }
             }
         }
+        .environment(\.realmConfiguration, .defaultConfiguration)
     }
 }

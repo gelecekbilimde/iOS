@@ -33,6 +33,8 @@
 		1E285DCE2B26183B005B6DD1 /* RemoteImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DCD2B26183B005B6DD1 /* RemoteImage.swift */; };
 		1E285DD02B261F24005B6DD1 /* VideoListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DCF2B261F24005B6DD1 /* VideoListView.swift */; };
 		1E285DD22B262022005B6DD1 /* String+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DD12B262022005B6DD1 /* String+Extension.swift */; };
+		1E584E102B3850E30084DC17 /* Realm in Frameworks */ = {isa = PBXBuildFile; productRef = 1E584E0F2B3850E30084DC17 /* Realm */; };
+		1E584E122B3850E30084DC17 /* RealmSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 1E584E112B3850E30084DC17 /* RealmSwift */; };
 		1E75BFEB2B373ECD0091610A /* LocalStorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E75BFEA2B373ECD0091610A /* LocalStorageManager.swift */; };
 		1E9E251A2B2EF92700A55599 /* DatePickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E9E25192B2EF92700A55599 /* DatePickerSheet.swift */; };
 		1E9E251C2B2F235E00A55599 /* Date+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E9E251B2B2F235E00A55599 /* Date+Extensions.swift */; };
@@ -96,9 +98,11 @@
 				1E285DCA2B261832005B6DD1 /* NukeUI in Frameworks */,
 				1E285DC62B261832005B6DD1 /* Nuke in Frameworks */,
 				1EDBC13C2B2A21B800DA6557 /* Collections in Frameworks */,
+				1E584E122B3850E30084DC17 /* RealmSwift in Frameworks */,
 				1E285DC82B261832005B6DD1 /* NukeExtensions in Frameworks */,
 				1E285DCC2B261832005B6DD1 /* NukeVideo in Frameworks */,
 				1EDBC1402B2A21B800DA6557 /* OrderedCollections in Frameworks */,
+				1E584E102B3850E30084DC17 /* Realm in Frameworks */,
 				1EDBC13E2B2A21B800DA6557 /* DequeModule in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -323,6 +327,8 @@
 				1EDBC13B2B2A21B800DA6557 /* Collections */,
 				1EDBC13D2B2A21B800DA6557 /* DequeModule */,
 				1EDBC13F2B2A21B800DA6557 /* OrderedCollections */,
+				1E584E0F2B3850E30084DC17 /* Realm */,
+				1E584E112B3850E30084DC17 /* RealmSwift */,
 			);
 			productName = GelecekBilimdeApp;
 			productReference = 1ECFBB522B249CFA0001D732 /* GelecekBilimdeApp.app */;
@@ -355,6 +361,7 @@
 			packageReferences = (
 				1E285DC42B261832005B6DD1 /* XCRemoteSwiftPackageReference "Nuke" */,
 				1EDBC13A2B2A21B800DA6557 /* XCRemoteSwiftPackageReference "swift-collections" */,
+				1E584E0E2B3850E30084DC17 /* XCRemoteSwiftPackageReference "realm-swift" */,
 			);
 			productRefGroup = 1ECFBB532B249CFA0001D732 /* Products */;
 			projectDirPath = "";
@@ -631,6 +638,14 @@
 				minimumVersion = 12.2.0;
 			};
 		};
+		1E584E0E2B3850E30084DC17 /* XCRemoteSwiftPackageReference "realm-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/realm/realm-swift.git";
+			requirement = {
+				branch = master;
+				kind = branch;
+			};
+		};
 		1EDBC13A2B2A21B800DA6557 /* XCRemoteSwiftPackageReference "swift-collections" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/apple/swift-collections.git";
@@ -661,6 +676,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 1E285DC42B261832005B6DD1 /* XCRemoteSwiftPackageReference "Nuke" */;
 			productName = NukeVideo;
+		};
+		1E584E0F2B3850E30084DC17 /* Realm */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1E584E0E2B3850E30084DC17 /* XCRemoteSwiftPackageReference "realm-swift" */;
+			productName = Realm;
+		};
+		1E584E112B3850E30084DC17 /* RealmSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1E584E0E2B3850E30084DC17 /* XCRemoteSwiftPackageReference "realm-swift" */;
+			productName = RealmSwift;
 		};
 		1EDBC13B2B2A21B800DA6557 /* Collections */ = {
 			isa = XCSwiftPackageProductDependency;
