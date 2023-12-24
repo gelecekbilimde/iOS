@@ -61,4 +61,13 @@ final class LocalStorageManager {
             realm.delete(bookmarkItem)
         }
     }
+    
+    @MainActor
+    func deleteFromBookmarks() async throws -> [BookmarkItem] {
+        let realm = try await Realm(actor: MainActor.shared)
+
+        let data = realm.objects(BookmarkItem.self)
+        
+        return data.map { $0 }
+    }
 }
