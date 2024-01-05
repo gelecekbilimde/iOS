@@ -43,6 +43,7 @@ struct Article: Decodable, Hashable {
     let description: String?
     let content: Rendered?
     let authorInfo: AuthorInfo?
+    var isBookmarked: Bool
     
     enum CodingKeys: String, CodingKey {
         case id, title, date
@@ -71,8 +72,10 @@ struct Article: Decodable, Hashable {
         self.description = try container.decodeIfPresent(Rendered.self, forKey: .excerpt)?.rendered?.convertHTMLEntities()
         self.content = try container.decodeIfPresent(Rendered.self, forKey: .content)
         self.authorInfo = try container.decodeIfPresent(AuthorInfo.self, forKey: .authorInfo)
+        self.isBookmarked = false
     }
 }
+
 
 struct Rendered: Decodable, Hashable {
     let rendered: String?

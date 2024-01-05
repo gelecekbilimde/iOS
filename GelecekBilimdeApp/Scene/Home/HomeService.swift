@@ -89,6 +89,7 @@ final class HomeService: ObservableObject {
         do {
             print("requesting page: \(page)")
             let data = try await fetchData(for: self.page, for: self.selectedCategory, date: selectedDate)
+            // Update bookmark state
             self.articles.append(contentsOf: data)
             self.page += 1
             print("next page value is \(page)")

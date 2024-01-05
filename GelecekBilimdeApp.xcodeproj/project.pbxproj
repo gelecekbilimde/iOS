@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1E083A272B485882000E2C53 /* BookmarkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E083A262B485882000E2C53 /* BookmarkManager.swift */; };
 		1E14810C2B2D228100C0352E /* View+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E14810B2B2D228100C0352E /* View+Extensions.swift */; };
 		1E21BECA2B26598D009A6365 /* ArticleDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E21BEC92B26598D009A6365 /* ArticleDetailView.swift */; };
 		1E21BECC2B2665F3009A6365 /* WebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E21BECB2B2665F3009A6365 /* WebView.swift */; };
@@ -53,6 +54,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		1E083A262B485882000E2C53 /* BookmarkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkManager.swift; sourceTree = "<group>"; };
 		1E14810B2B2D228100C0352E /* View+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+Extensions.swift"; sourceTree = "<group>"; };
 		1E21BEC92B26598D009A6365 /* ArticleDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleDetailView.swift; sourceTree = "<group>"; };
 		1E21BECB2B2665F3009A6365 /* WebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebView.swift; sourceTree = "<group>"; };
@@ -164,6 +166,7 @@
 			isa = PBXGroup;
 			children = (
 				1E75BFEA2B373ECD0091610A /* LocalStorageManager.swift */,
+				1E083A262B485882000E2C53 /* BookmarkManager.swift */,
 			);
 			path = Persistency;
 			sourceTree = "<group>";
@@ -418,6 +421,7 @@
 				1E285DC32B25DEEC005B6DD1 /* Endpoints.swift in Sources */,
 				1E285DBA2B25DE71005B6DD1 /* HTTPHeaderFields.swift in Sources */,
 				1E285DBD2B25DE71005B6DD1 /* HTTPMethod.swift in Sources */,
+				1E083A272B485882000E2C53 /* BookmarkManager.swift in Sources */,
 				1E285DA82B24AE9C005B6DD1 /* HomeService.swift in Sources */,
 				1ECFBB752B24A3ED0001D732 /* StyledList.swift in Sources */,
 				1E285DA32B24ACDA005B6DD1 /* Category.swift in Sources */,
