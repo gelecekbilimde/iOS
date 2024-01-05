@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Collections
 
 struct HomeView: View {
     
@@ -20,15 +21,15 @@ struct HomeView: View {
                         EmptyView()
                             .id("top")
                         if !service.articles.isEmpty {
-                            ForEach(service.articles, id: \.id) { article in
-                                ArticleCardView(article: article)
+                            ForEach(service.articles.indices, id: \.self) { index in
+                                ArticleCardView(article: .init(get: { service.articles[index] }, set: { service.articles.update($0, at: index)}))
                                     .background(
-                                        NavigationLink(destination: ArticleDetailView(id: article.id), label: {
+                                        NavigationLink(destination: ArticleDetailView(id:  service.articles[index].id), label: {
                                             EmptyView()
                                                 .frame(width: 0)
                                         })
                                     )
-                                    .onAppear { service.cursor = article.id }
+                                    .onAppear { service.cursor = service.articles[index].id }
                                     .if(service.isLoading) { $0.redacted(reason: .placeholder)}
                             }
                         } else if !service.isLoading {
@@ -94,5 +95,3 @@ struct HomeView: View {
 #Preview {
     HomeView()
 }
-
-

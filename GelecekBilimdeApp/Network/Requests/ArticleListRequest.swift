@@ -31,7 +31,7 @@ struct ArticleListRequest: Requestable {
     }
 }
 
-struct Article: Decodable, Hashable {
+struct Article: Decodable, Hashable, Identifiable {
     static func == (lhs: Article, rhs: Article) -> Bool {
         lhs.id == rhs.id
     }

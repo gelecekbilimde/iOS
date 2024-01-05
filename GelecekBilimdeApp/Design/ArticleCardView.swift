@@ -9,7 +9,11 @@ import SwiftUI
 
 struct ArticleCardView: View {
     
-    let article: Article
+    @Binding var article: Article
+    
+    init(article: Binding<Article>) {
+        self._article = article
+    }
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -46,7 +50,10 @@ struct ArticleCardView: View {
                 Spacer()
                     
                     Button {
-                        
+                        Task { @MainActor in 
+                            let new = await BookmarkManager.shared.toggleBookmark(for: article)
+                            self.article = new
+                        }
                     } label: {
                         Image(systemName: article.isBookmarked ? "bookmark.fill": "bookmark")
                     }
@@ -59,6 +66,7 @@ struct ArticleCardView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .buttonStyle(.plain)
         .padding(.vertical, 8)
         .frame(alignment: .center)
     }
