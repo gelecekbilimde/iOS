@@ -28,21 +28,37 @@ struct BookmarkView: View {
     
     @StateObject var service = BookmarkService()
     
+    var items: [Binding<ArticleItem>] {
+        $service.items.filter { $0.wrappedValue.isBookmarked }
+    }
+    
     var body: some View {
         NavigationView {
             StyledList {
                 if service.items.isEmpty {
-                    
+                    if #available(iOS 17.0, *) {
+                        ContentUnavailableView("Herhangi bir sonuc bulunamadi", systemImage: "magnifyingglass")
+                    } else {
+                        VStack {
+                            Image(systemName: "magnifyingglass")
+                                .resizable()
+                                .frame(width: 56, height: 56)
+                            Text("Herhangi bir sonuc bulunamadi")
+                                .font(.title)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
                 } else {
-                    ForEach($service.items, id: \.id) { item in
+                    ForEach(items, id: \.id) { item in
                         ArticleCardView(article: item)
                     }
                 }
             }
+            .animation(.easeInOut, value: service.items)
             .task {
                 await service.fetchInitialData()
             }
-            .navigationTitle("Bookmarks")
+            .navigationTitle("Kaydedilenler")
         }
     }
 }
