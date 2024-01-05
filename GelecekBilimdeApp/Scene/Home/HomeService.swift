@@ -13,7 +13,7 @@ final class HomeService: ObservableObject {
     
     @Published var selectedDate: Date? = nil
     @Published var selectedCategory: Category? = nil
-    @Published var articles: OrderedSet<Article> = []
+    @Published var articles: OrderedSet<ArticleItem> = []
     @Published var isLoading: Bool = false
     @Published var error: Error? = nil
     
@@ -76,7 +76,7 @@ final class HomeService: ObservableObject {
         defer { isLoading = false }
         self.page = 1
         do {
-            let data: [Article] = try await fetchData(for: self.page, for: newCategory, date: newDate)
+            let data: [ArticleItem] = try await fetchData(for: self.page, for: newCategory, date: newDate)
             self.articles = .init(data)
             shouldScrollUp = true
         } catch {
@@ -88,7 +88,7 @@ final class HomeService: ObservableObject {
     func retrieveData() async {
         do {
             print("requesting page: \(page)")
-            let data = try await fetchData(for: self.page, for: self.selectedCategory, date: selectedDate)         
+            let data = try await fetchData(for: self.page, for: self.selectedCategory, date: selectedDate)
             self.articles.append(contentsOf: data)
             self.page += 1
             print("next page value is \(page)")
@@ -97,15 +97,17 @@ final class HomeService: ObservableObject {
         }
     }
     
-    func fetchData(for page: Int, for category: Category?, date: Date?) async throws -> [Article] {
+    func fetchData(for page: Int, for category: Category?, date: Date?) async throws -> [ArticleItem] {
         let request = ArticleListRequest(
             page: page,
             categories: category?.rawValue,
             selectedDay: date
         )
         
-        let data: [Article] = try await BaseAPI.shared.execute(request: request.urlRequest())
-        let updatedData = await BookmarkManager.shared.addBookmarkState(to: data)
+        let data: [ArticleResult] = try await BaseAPI.shared.execute(request: request.urlRequest())
+        
+        let articleItems = data.map { ArticleItem($0) }
+        let updatedData = await BookmarkManager.shared.addBookmarkState(to: articleItems)
         return updatedData
     }
     

@@ -18,12 +18,12 @@ final class BookmarkManager {
     }
     
     @MainActor
-    func addBookmarkState(to rawData: [Article]) async -> [Article] {
+    func addBookmarkState(to rawData: [ArticleItem]) async -> [ArticleItem] {
         // Every time we fetch new data from remote, we update their bookmark state.
         do {
             let bookmarkedArticles = try await localStorage.fetchAllBookmarks()
             
-            let updatedData: [Article] = rawData.map { article in
+            let updatedData: [ArticleItem] = rawData.map { article in
                 let isBookmarked = bookmarkedArticles.contains(where: { bookmarked in
                     bookmarked._id == article.id
                 })
@@ -37,7 +37,7 @@ final class BookmarkManager {
     }
     
     @MainActor
-    func toggleBookmark(for item: Article) async -> Article {
+    func toggleBookmark(for item: ArticleItem) async -> ArticleItem {
         let isBookmarked = item.isBookmarked
         
         if isBookmarked {
@@ -60,16 +60,18 @@ final class BookmarkManager {
     }
 }
 
-extension Article {
+extension ArticleItem {
     
-    init(from prev: Article, isBookmarked: Bool) {
-        self.id = prev.id
-        self.content = prev.content
-        self.date = prev.date
-        self.description = prev.description
-        self.title = prev.title
-        self.authorInfo = prev.authorInfo
-        self.featuredImageUrls = prev.featuredImageUrls
-        self.isBookmarked = isBookmarked
+    init(from prev: ArticleItem, isBookmarked: Bool) {
+        self.init(
+            id: prev.id,
+            date: prev.date,
+            title: prev.title,
+            coverUrl: prev.coverUrl,
+            description: prev.description,
+            content: prev.content,
+            authorName: prev.authorName,
+            isBookmarked: isBookmarked
+        )
     }
 }

@@ -17,13 +17,13 @@ class BookmarkItem: Object {
     @Persisted var content: String?
     @Persisted var subDescription: String?
     
-    convenience init(article: Article) {
+    convenience init(article: ArticleItem) {
         self.init()
         self.__id = .init(wrappedValue: article.id)
         self.date = article.date
         self.title = article.title
         self.imgUrl = article.coverUrl?.absoluteString
-        self.content = article.content?.rendered
+        self.content = article.content
         self.subDescription = article.description
     }
 }
@@ -34,7 +34,7 @@ final class LocalStorageManager {
     private init() { }
     
     @MainActor
-    func addToBookmarks(_ article: Article) async throws {
+    func addToBookmarks(_ article: ArticleItem) async throws {
         let realm = try await Realm(actor: MainActor.shared)
 
         try await realm.asyncWrite {
@@ -43,7 +43,7 @@ final class LocalStorageManager {
     }
     
     @MainActor
-    func deleteFromBookmarks(_ article: Article) async throws {
+    func deleteFromBookmarks(_ article: ArticleItem) async throws {
         let realm = try await Realm(actor: MainActor.shared)
         
         

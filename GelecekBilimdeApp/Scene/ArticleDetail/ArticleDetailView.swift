@@ -15,7 +15,7 @@ final class ArticleDetailService: ObservableObject {
         self.id = id
     }
     
-    @Published var article: Article? = nil
+    @Published var article: ArticleResult? = nil
     @Published var error: Error? = nil
     
     @MainActor
@@ -23,7 +23,7 @@ final class ArticleDetailService: ObservableObject {
         let request = ArticleDetailRequest(id: id)
         
         do {
-            let data: Article? = try await BaseAPI.shared.execute(request: request.urlRequest())
+            let data: ArticleResult? = try await BaseAPI.shared.execute(request: request.urlRequest())
             self.article = data
         } catch {
             self.error = error

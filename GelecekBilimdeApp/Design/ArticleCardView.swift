@@ -9,9 +9,9 @@ import SwiftUI
 
 struct ArticleCardView: View {
     
-    @Binding var article: Article
+    @Binding var article: ArticleItem
     
-    init(article: Binding<Article>) {
+    init(article: Binding<ArticleItem>) {
         self._article = article
     }
     
@@ -33,11 +33,10 @@ struct ArticleCardView: View {
             VStack(alignment: .leading) {
                 HStack {
                     VStack(alignment: .leading) {
-                        if let authorInfo = article.authorInfo,
-                           let name = authorInfo.name {
+                        if let authorName = article.authorName {
                             HStack(spacing: 2) {
                                 Image(systemName: "person")
-                                Text(name)
+                                Text(authorName)
                                     .font(.caption2)
                             }
                         }

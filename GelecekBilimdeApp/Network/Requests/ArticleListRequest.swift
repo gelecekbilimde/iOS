@@ -31,8 +31,8 @@ struct ArticleListRequest: Requestable {
     }
 }
 
-struct Article: Decodable, Hashable, Identifiable {
-    static func == (lhs: Article, rhs: Article) -> Bool {
+struct ArticleResult: Decodable, Hashable, Identifiable {
+    static func == (lhs: ArticleResult, rhs: ArticleResult) -> Bool {
         lhs.id == rhs.id
     }
     
@@ -75,6 +75,8 @@ struct Article: Decodable, Hashable, Identifiable {
         self.isBookmarked = false
     }
 }
+
+
 
 
 struct Rendered: Decodable, Hashable {
