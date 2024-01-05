@@ -9,18 +9,13 @@ import SwiftUI
 
 final class BookmarkService: ObservableObject {
     
-    @Published var items: [BookmarkItem] = []
+    @Published var items: [ArticleItem] = []
     @Published var error: Error? = nil
-    
-    private var fetchedForFirstTime: Bool = false
     
     @MainActor
     func fetchInitialData() async {
-        guard !fetchedForFirstTime else { return }
-        defer { fetchedForFirstTime = true }
-        
         do {
-            let data = try await LocalStorageManager.shared.fetchAllBookmarks()
+            let data = try await LocalStorageManager.shared.fetchAllBookmarks().map { ArticleItem($0) }
             self.items = data
         } catch {
             self.error = error
@@ -39,8 +34,8 @@ struct BookmarkView: View {
                 if service.items.isEmpty {
                     
                 } else {
-                    ForEach(service.items, id: \._id) { item in
-                        Text("\(item.title ?? "")")
+                    ForEach($service.items, id: \.id) { item in
+                        ArticleCardView(article: item)
                     }
                 }
             }

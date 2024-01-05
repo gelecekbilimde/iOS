@@ -7,7 +7,11 @@
 
 import Foundation
 
-struct ArticleItem: Identifiable, Hashable {
+struct ArticleItem: Identifiable, Hashable, Equatable {
+    static func == (lhs: ArticleItem, rhs: ArticleItem) -> Bool {
+        lhs.id == rhs.id
+    }
+    
     let id: Int
     let date: Date?
     let title: String?
@@ -59,7 +63,7 @@ extension ArticleItem {
             date: bookmark.date,
             title: bookmark.title,
             coverUrl: bookmark.imgUrl.flatMap { URL(string: $0) },
-            description: bookmark.description,
+            description: bookmark.subDescription,
             content: bookmark.content,
             authorName: bookmark.authorName,
             isBookmarked: true

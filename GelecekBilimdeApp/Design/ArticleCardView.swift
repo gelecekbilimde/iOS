@@ -50,8 +50,8 @@ struct ArticleCardView: View {
                     
                     Button {
                         Task { @MainActor in 
-                            let new = await BookmarkManager.shared.toggleBookmark(for: article)
-                            self.article = new
+                            let isBookmarked = await BookmarkManager.shared.toggleBookmark(for: article)
+                            self.article.isBookmarked = isBookmarked
                         }
                     } label: {
                         Image(systemName: article.isBookmarked ? "bookmark.fill": "bookmark")

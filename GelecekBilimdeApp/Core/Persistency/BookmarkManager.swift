@@ -37,24 +37,22 @@ final class BookmarkManager {
     }
     
     @MainActor
-    func toggleBookmark(for item: ArticleItem) async -> ArticleItem {
+    func toggleBookmark(for item: ArticleItem) async -> Bool {
         let isBookmarked = item.isBookmarked
         
         if isBookmarked {
             do {
                 try await localStorage.deleteFromBookmarks(item)
-                return .init(from: item, isBookmarked: !isBookmarked)
-
+                return false
             } catch {
-                return item
+                return isBookmarked
             }
         } else {
             do {
                 try await localStorage.addToBookmarks(item)
-                return .init(from: item, isBookmarked: !isBookmarked)
-
+                return true
             } catch {
-                return item
+                return isBookmarked
             }
         }
     }
