@@ -34,6 +34,8 @@ final class BookmarkManager {
             return rawData
         }
     }
+    
+    func toggleBookmark(for item: Article)
 }
 
 extension Article {

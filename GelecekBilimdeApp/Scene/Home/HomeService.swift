@@ -88,8 +88,7 @@ final class HomeService: ObservableObject {
     func retrieveData() async {
         do {
             print("requesting page: \(page)")
-            let data = try await fetchData(for: self.page, for: self.selectedCategory, date: selectedDate)
-            // Update bookmark state
+            let data = try await fetchData(for: self.page, for: self.selectedCategory, date: selectedDate)         
             self.articles.append(contentsOf: data)
             self.page += 1
             print("next page value is \(page)")
@@ -106,7 +105,8 @@ final class HomeService: ObservableObject {
         )
         
         let data: [Article] = try await BaseAPI.shared.execute(request: request.urlRequest())
-        return data
+        let updatedData = await BookmarkManager.shared.addBookmarkState(to: data)
+        return updatedData
     }
     
     @MainActor

@@ -45,7 +45,11 @@ struct ArticleCardView: View {
                     
                 Spacer()
                     
-                Image(systemName: "bookmark")
+                    Button {
+                        
+                    } label: {
+                        Image(systemName: article.isBookmarked ? "bookmark.fill": "bookmark")
+                    }
                 }
                 
                 Text( "\(article.title ?? "")")
