@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		1E083A272B485882000E2C53 /* BookmarkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E083A262B485882000E2C53 /* BookmarkManager.swift */; };
 		1E083A292B489A26000E2C53 /* ArticleItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E083A282B489A26000E2C53 /* ArticleItem.swift */; };
+		1E083A2C2B48C064000E2C53 /* secrets.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 1E083A2A2B48BFA1000E2C53 /* secrets.xcconfig */; };
 		1E14810C2B2D228100C0352E /* View+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E14810B2B2D228100C0352E /* View+Extensions.swift */; };
 		1E21BECA2B26598D009A6365 /* ArticleDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E21BEC92B26598D009A6365 /* ArticleDetailView.swift */; };
 		1E21BECC2B2665F3009A6365 /* WebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E21BECB2B2665F3009A6365 /* WebView.swift */; };
@@ -58,6 +59,7 @@
 		1E083A262B485882000E2C53 /* BookmarkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkManager.swift; sourceTree = "<group>"; };
 		1E083A282B489A26000E2C53 /* ArticleItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleItem.swift; sourceTree = "<group>"; };
 		1E083A2A2B48BFA1000E2C53 /* secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = secrets.xcconfig; sourceTree = "<group>"; };
+		1E083A2B2B48C03C000E2C53 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		1E14810B2B2D228100C0352E /* View+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+Extensions.swift"; sourceTree = "<group>"; };
 		1E21BEC92B26598D009A6365 /* ArticleDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleDetailView.swift; sourceTree = "<group>"; };
 		1E21BECB2B2665F3009A6365 /* WebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebView.swift; sourceTree = "<group>"; };
@@ -194,6 +196,7 @@
 		1ECFBB542B249CFA0001D732 /* GelecekBilimdeApp */ = {
 			isa = PBXGroup;
 			children = (
+				1E083A2B2B48C03C000E2C53 /* Info.plist */,
 				1ECFBB702B249E9F0001D732 /* Design */,
 				1ECFBB672B249D640001D732 /* Core */,
 				1ECFBB662B249D610001D732 /* Network */,
@@ -385,6 +388,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1E083A2C2B48C064000E2C53 /* secrets.xcconfig in Resources */,
 				1ECFBB5D2B249CFB0001D732 /* Preview Assets.xcassets in Resources */,
 				1ECFBB5A2B249CFB0001D732 /* Assets.xcassets in Resources */,
 			);
@@ -439,6 +443,7 @@
 /* Begin XCBuildConfiguration section */
 		1ECFBB5E2B249CFB0001D732 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1E083A2A2B48BFA1000E2C53 /* secrets.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -489,7 +494,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -502,6 +507,7 @@
 		};
 		1ECFBB5F2B249CFB0001D732 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1E083A2A2B48BFA1000E2C53 /* secrets.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -546,7 +552,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -558,6 +564,7 @@
 		};
 		1ECFBB612B249CFB0001D732 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1E083A2A2B48BFA1000E2C53 /* secrets.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -567,6 +574,7 @@
 				DEVELOPMENT_TEAM = G746TBT9SB;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GelecekBilimdeApp/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -588,6 +596,7 @@
 		};
 		1ECFBB622B249CFB0001D732 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1E083A2A2B48BFA1000E2C53 /* secrets.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -597,6 +606,7 @@
 				DEVELOPMENT_TEAM = G746TBT9SB;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GelecekBilimdeApp/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
