@@ -46,11 +46,15 @@ final class LocalStorageManager {
     func deleteFromBookmarks(_ article: Article) async throws {
         let realm = try await Realm(actor: MainActor.shared)
         
-        // TODO Change delete option
-        let bookmarkItem = BookmarkItem(article: article)
+        
+        let bookmarkedItem = realm.objects(BookmarkItem.self).where {
+            $0._id == article.id
+        }.first
+        
+        guard let bookmarkedItem else { return }
         
         try await realm.asyncWrite {
-            realm.delete(bookmarkItem)
+            realm.delete(bookmarkedItem)
         }
     }
     
