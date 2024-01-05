@@ -65,17 +65,11 @@ final class HomeService: ObservableObject {
             let bookmarks = try await LocalStorageManager.shared.fetchAllBookmarks()
             
             for i in 0..<articles.count {
-                if bookmarks.contains(where: { $0._id == articles[i].id }) {
-                    var newItem = articles[i]
-                    newItem.isBookmarked = true
-                    articles.update(newItem, at: i)
-                } else {
-                    var newItem = articles[i]
-                    newItem.isBookmarked = false
-                    articles.update(newItem, at: i)
-                }
+                let isBookmarked = bookmarks.contains(where: { $0._id == articles[i].id })
+                var newItem = articles[i]
+                newItem.isBookmarked = isBookmarked
+                articles.update(newItem, at: i)
             }
-            
         } catch {
             return
         }

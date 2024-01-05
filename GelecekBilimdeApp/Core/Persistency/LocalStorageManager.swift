@@ -73,6 +73,6 @@ final class LocalStorageManager {
 
         let data = realm.objects(BookmarkItem.self)
         
-        return data.map { $0 }
+        return data.map { $0 }.reversed()
     }
 }
