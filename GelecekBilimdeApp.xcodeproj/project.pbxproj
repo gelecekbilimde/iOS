@@ -57,6 +57,7 @@
 /* Begin PBXFileReference section */
 		1E083A262B485882000E2C53 /* BookmarkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkManager.swift; sourceTree = "<group>"; };
 		1E083A282B489A26000E2C53 /* ArticleItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleItem.swift; sourceTree = "<group>"; };
+		1E083A2A2B48BFA1000E2C53 /* secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = secrets.xcconfig; sourceTree = "<group>"; };
 		1E14810B2B2D228100C0352E /* View+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+Extensions.swift"; sourceTree = "<group>"; };
 		1E21BEC92B26598D009A6365 /* ArticleDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleDetailView.swift; sourceTree = "<group>"; };
 		1E21BECB2B2665F3009A6365 /* WebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebView.swift; sourceTree = "<group>"; };
@@ -201,6 +202,7 @@
 				1ECFBB632B249D0C0001D732 /* App */,
 				1ECFBB592B249CFB0001D732 /* Assets.xcassets */,
 				1ECFBB5B2B249CFB0001D732 /* Preview Content */,
+				1E083A2A2B48BFA1000E2C53 /* secrets.xcconfig */,
 			);
 			path = GelecekBilimdeApp;
 			sourceTree = "<group>";
