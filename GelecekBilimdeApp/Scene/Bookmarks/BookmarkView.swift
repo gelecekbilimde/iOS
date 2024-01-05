@@ -35,7 +35,7 @@ struct BookmarkView: View {
     var body: some View {
         NavigationView {
             StyledList {
-                if service.items.isEmpty {
+                if items.isEmpty {
                     if #available(iOS 17.0, *) {
                         ContentUnavailableView("Herhangi bir sonuc bulunamadi", systemImage: "magnifyingglass")
                     } else {
@@ -51,6 +51,12 @@ struct BookmarkView: View {
                 } else {
                     ForEach(items, id: \.id) { item in
                         ArticleCardView(article: item)
+                            .background(
+                                NavigationLink(destination: ArticleDetailView(id: item.id), label: {
+                                    EmptyView()
+                                        .frame(width: 0)
+                                })
+                            )
                     }
                 }
             }
