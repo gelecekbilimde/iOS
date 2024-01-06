@@ -12,8 +12,9 @@ struct VideoListRequest: Requestable {
     let part: String
     let playlistId: String
     let key: String
+    let maxResults: Int
     
-    init?() {
+    init?(maxResults: Int = 50) {
         guard let dict = Bundle.main.infoDictionary,
               let playlistId = dict["PLAYLIST_ID"] as? String,
               let apiKey = dict["YOUTUBE_API_KEY"] as? String else { return nil }
@@ -21,6 +22,7 @@ struct VideoListRequest: Requestable {
         self.part = "snippet"
         self.playlistId = playlistId
         self.key = apiKey
+        self.maxResults = maxResults
     }
     
     func urlRequest() throws -> URLRequest {
