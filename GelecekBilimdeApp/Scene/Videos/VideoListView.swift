@@ -7,7 +7,12 @@
 
 import SwiftUI
 
+final class VideoListService: ObservableObject { }
+
 struct VideoListView: View {
+    
+    @StateObject var service = VideoListService()
+    
     var body: some View {
         StyledList {
             
