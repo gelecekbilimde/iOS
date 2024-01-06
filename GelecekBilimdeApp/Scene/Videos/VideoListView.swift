@@ -26,8 +26,8 @@ struct VideoListRequest: Requestable {
     func urlRequest() throws -> URLRequest {
         try ApiServiceProvider.returnUrlRequest(
             method: .get,
-            baseUrl: "",
-            path: "",
+            baseUrl: Endpoints.YoutubeAPI.base,
+            path: Endpoints.YoutubeAPI.playlistItems.endpoint,
             data: self
         )
     }

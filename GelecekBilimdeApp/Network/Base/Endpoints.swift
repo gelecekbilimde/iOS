@@ -22,4 +22,16 @@ enum Endpoints {
             }
         }
     }
+    
+    enum YoutubeAPI {
+        static let base = "https://www.googleapis.com/youtube/v3"
+        
+        case playlistItems
+        
+        var endpoint: String {
+            switch self {
+            case .playlistItems: "/playlistItems"
+            }
+        }
+    }
 }
