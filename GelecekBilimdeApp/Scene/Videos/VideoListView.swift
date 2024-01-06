@@ -29,41 +29,51 @@ final class VideoListService: ObservableObject {
 struct VideoListView: View {
     
     @StateObject var service = VideoListService()
+    @Environment(\.openURL) var openURL
     
     var body: some View {
         NavigationView {
             StyledList {
                 ForEach(service.items, id: \.id) { item in
-                    VStack(alignment: .leading, spacing: 8) {
-                        if let snippet = item.snippet,
-                           let thumbnails = snippet.thumbnails,
-                           let url = thumbnails.thumbnailsDefault?.url {
-                            ZStack(alignment: .topTrailing) {
-                                RemoteImage(url: URL(string: url)) {
-                                    $0.scaledToFill()
-                                } placeholder: {
-                                    Color.gray.opacity(0.5)
+                    Button {
+                        if let videoId = item.snippet?.resourceID?.videoID,
+                           let videoUrl = URL(string: "https://www.youtube.com/watch?v=\(videoId)") {
+                            openURL(videoUrl)
+                        }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 8) {
+                            if let snippet = item.snippet,
+                               let thumbnails = snippet.thumbnails,
+                               let url = thumbnails.thumbnailsDefault?.url {
+                                ZStack(alignment: .topTrailing) {
+                                    RemoteImage(url: URL(string: url)) {
+                                        $0.scaledToFill()
+                                    } placeholder: {
+                                        Color.gray.opacity(0.5)
+                                    }
+                                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                                    
+                                    Image(.icons8PlayButton)
+                                        .renderingMode(.template)
+                                        .resizable()
+                                        .frame(width: 24, height: 24)
+                                        .foregroundStyle(Color.red)
+                                        .padding([.trailing, .top], 16)
                                 }
-                                .clipShape(RoundedRectangle(cornerRadius: 16))
-                                
-                                Image(.icons8PlayButton)
-                                    .renderingMode(.template)
-                                    .resizable()
-                                    .frame(width: 24, height: 24)
-                                    .foregroundStyle(Color.red)
-                                    .padding([.trailing, .top], 16)
                             }
+                            
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(item.snippet?.title ?? "")
+                                    .font(.headline)
+                                Text(item.snippet?.description ?? "")
+                                    .font(.caption)
+                                    .lineLimit(2)
+                            }
+                            .padding(.bottom, 16)
                         }
-                        
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(item.snippet?.title ?? "")
-                                .font(.headline)
-                            Text(item.snippet?.description ?? "")
-                                .font(.caption)
-                                .lineLimit(2)
-                        }
-                        .padding(.bottom, 16)
                     }
+
+                
                 }
             }
             .navigationTitle("Youtube Videoları")

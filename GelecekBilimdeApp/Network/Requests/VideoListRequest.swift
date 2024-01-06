@@ -47,7 +47,7 @@ struct VideoListResponse: Decodable {
         let thumbnails: Thumbnails?
         let channelTitle: String?
 //        let position: Int?
-//        let resourceID: ResourceID?
+        let resourceID: ResourceID?
         let videoOwnerChannelTitle: String?
 
         enum CodingKeys: String, CodingKey {
@@ -56,7 +56,7 @@ struct VideoListResponse: Decodable {
             case title, description, thumbnails, channelTitle
 //            case playlistID = "playlistId"
 //            case position
-//            case resourceID = "resourceId"
+            case resourceID = "resourceId"
             case videoOwnerChannelTitle
 //            case videoOwnerChannelID = "videoOwnerChannelId"
         }
@@ -69,6 +69,15 @@ struct VideoListResponse: Decodable {
         enum CodingKeys: String, CodingKey {
             case thumbnailsDefault = "default"
             case medium, high, standard, maxres
+        }
+    }
+    
+    struct ResourceID: Codable {
+        let kind, videoID: String?
+
+        enum CodingKeys: String, CodingKey {
+            case kind
+            case videoID = "videoId"
         }
     }
     
