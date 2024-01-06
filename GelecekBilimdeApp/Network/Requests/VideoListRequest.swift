@@ -42,23 +42,23 @@ struct VideoListResponse: Decodable {
     }
     
     struct Snippet: Decodable {
-        let publishedAt: Date?
+        let publishedAt: String?
         let channelID, title, description: String?
         let thumbnails: Thumbnails?
-        let channelTitle, playlistID: String?
-        let position: Int?
+        let channelTitle: String?
+//        let position: Int?
 //        let resourceID: ResourceID?
-        let videoOwnerChannelTitle, videoOwnerChannelID: String?
+        let videoOwnerChannelTitle: String?
 
         enum CodingKeys: String, CodingKey {
             case publishedAt
             case channelID = "channelId"
             case title, description, thumbnails, channelTitle
-            case playlistID = "playlistId"
-            case position
+//            case playlistID = "playlistId"
+//            case position
 //            case resourceID = "resourceId"
             case videoOwnerChannelTitle
-            case videoOwnerChannelID = "videoOwnerChannelId"
+//            case videoOwnerChannelID = "videoOwnerChannelId"
         }
     }
     

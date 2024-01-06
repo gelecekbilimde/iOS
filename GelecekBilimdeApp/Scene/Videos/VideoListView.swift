@@ -31,12 +31,44 @@ struct VideoListView: View {
     @StateObject var service = VideoListService()
     
     var body: some View {
-        StyledList {
-            ForEach(service.items, id: \.id) { item in
-                Text(item.snippet?.title ?? "")
+        NavigationView {
+            StyledList {
+                ForEach(service.items, id: \.id) { item in
+                    VStack(alignment: .leading, spacing: 8) {
+                        if let snippet = item.snippet,
+                           let thumbnails = snippet.thumbnails,
+                           let url = thumbnails.thumbnailsDefault?.url {
+                            ZStack(alignment: .topTrailing) {
+                                RemoteImage(url: URL(string: url)) {
+                                    $0.scaledToFill()
+                                } placeholder: {
+                                    Color.gray.opacity(0.5)
+                                }
+                                .clipShape(RoundedRectangle(cornerRadius: 16))
+                                
+                                Image(.icons8PlayButton)
+                                    .renderingMode(.template)
+                                    .resizable()
+                                    .frame(width: 24, height: 24)
+                                    .foregroundStyle(Color.red)
+                                    .padding([.trailing, .top], 16)
+                            }
+                        }
+                        
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(item.snippet?.title ?? "")
+                                .font(.headline)
+                            Text(item.snippet?.description ?? "")
+                                .font(.caption)
+                                .lineLimit(2)
+                        }
+                        .padding(.bottom, 16)
+                    }
+                }
             }
+            .navigationTitle("Youtube Videoları")
+            .task { await service.fetchData() }
         }
-        .task { await service.fetchData() }
     }
 }
 
