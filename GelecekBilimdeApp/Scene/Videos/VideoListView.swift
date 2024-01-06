@@ -7,37 +7,11 @@
 
 import SwiftUI
 
-struct VideoListRequest: Requestable {
-    
-    let part: String
-    let playlistId: String
-    let key: String
-    
-    init?() {
-        guard let dict = Bundle.main.infoDictionary,
-              let playlistId = dict["PLAYLIST_ID"] as? String,
-              let apiKey = dict["YOUTUBE_API_KEY"] as? String else { return nil }
-              
-        self.part = "snippet"
-        self.playlistId = playlistId
-        self.key = apiKey
-    }
-    
-    func urlRequest() throws -> URLRequest {
-        try ApiServiceProvider.returnUrlRequest(
-            method: .get,
-            baseUrl: Endpoints.YoutubeAPI.base,
-            path: Endpoints.YoutubeAPI.playlistItems.endpoint,
-            data: self
-        )
-    }
-}
-
-struct VideoListResponse: Decodable { }
-
 final class VideoListService: ObservableObject {
     
+    @Published var items: [VideoListResponse.Item] = []
     
+    @MainActor
     func fetchData() async {
         
         let request = VideoListRequest()
@@ -45,7 +19,7 @@ final class VideoListService: ObservableObject {
         
         do {
             let data: VideoListResponse = try await BaseAPI.shared.execute(request: try request.urlRequest())
-            print(data)
+            self.items = data.items ?? []
         } catch {
             return
         }
@@ -58,8 +32,11 @@ struct VideoListView: View {
     
     var body: some View {
         StyledList {
-            
+            ForEach(service.items, id: \.id) { item in
+                Text(item.snippet?.title ?? "")
+            }
         }
+        .task { await service.fetchData() }
     }
 }
 
