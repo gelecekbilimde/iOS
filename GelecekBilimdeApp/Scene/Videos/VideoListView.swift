@@ -7,7 +7,50 @@
 
 import SwiftUI
 
-final class VideoListService: ObservableObject { }
+struct VideoListRequest: Requestable {
+    
+    let part: String
+    let playlistId: String
+    let key: String
+    
+    init?() {
+        guard let dict = Bundle.main.infoDictionary,
+              let playlistId = dict["PLAYLIST_ID"] as? String,
+              let apiKey = dict["YOUTUBE_API_KEY"] as? String else { return nil }
+              
+        self.part = "snippet"
+        self.playlistId = playlistId
+        self.key = apiKey
+    }
+    
+    func urlRequest() throws -> URLRequest {
+        try ApiServiceProvider.returnUrlRequest(
+            method: .get,
+            baseUrl: "",
+            path: "",
+            data: self
+        )
+    }
+}
+
+struct VideoListResponse: Decodable { }
+
+final class VideoListService: ObservableObject {
+    
+    
+    func fetchData() async {
+        
+        let request = VideoListRequest()
+        guard let request else { return }
+        
+        do {
+            let data: VideoListResponse = try await BaseAPI.shared.execute(request: try request.urlRequest())
+            print(data)
+        } catch {
+            return
+        }
+    }
+}
 
 struct VideoListView: View {
     
