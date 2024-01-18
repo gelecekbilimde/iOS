@@ -1,57 +1,65 @@
 //
 //  WebView.swift
-//  GelecekBilimdeApp
+//  Linkmark
 //
-//  Created by Can Yoldas on 11/12/2023.
+//  Created by Can Yoldas on 02/01/2024.
 //
 
 import SwiftUI
 import WebKit
 
-struct WebView: UIViewRepresentable {
-    // 1
-    let htmlString: String
-    @Binding var size: CGSize
-    let webView: WKWebView = WKWebView()
+struct _WebView: UIViewRepresentable {
     
-    var sizeObserver: NSKeyValueObservation?
+    let url: URL?
     
-    // 2
     func makeUIView(context: Context) -> WKWebView {
-        webView.scrollView.showsVerticalScrollIndicator = false
-        webView.scrollView.isScrollEnabled = false //<-- Here
-        webView.navigationDelegate = context.coordinator
+        let webView = WKWebView()
         return webView
     }
     
-    func makeCoordinator() -> Coordinator {
-        Coordinator(parent: self)
-    }
-    
-    // 3
     func updateUIView(_ webView: WKWebView, context: Context) {
-        webView.loadHTMLString(htmlString, baseURL: nil)
-    }
-    
-    class Coordinator: NSObject, WKNavigationDelegate {
-        let parent: WebView
-        var sizeObserver: NSKeyValueObservation?
-        
-        init(parent: WebView) {
-            self.parent = parent
-            sizeObserver = parent.webView.scrollView.observe(\.contentSize, options: [.new], changeHandler: { (object, change) in
-                parent.size = change.newValue ?? .zero
-            })
-        }
-        
-        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-            if navigationAction.navigationType == .linkActivated,
-                let url = navigationAction.request.url {
-                decisionHandler(.cancel)
-                UIApplication.shared.open(url)
-            } else {
-                decisionHandler(.allow)
-            }
-        }
+        guard let url else { return }
+        let request = URLRequest(url: url)
+        webView.load(request)
     }
 }
+
+public struct WebView: View {
+    
+    let url: URL?
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.openURL) var openURL
+    @State var error: Error? = nil
+    
+    public init(
+        url: URL?
+    ) {
+        self.url = url
+    }
+    
+    public var body: some View {
+        _WebView(url: url)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    if let url {
+                        Button {
+                            // open in safari
+                            openURL(url)
+                        } label: {
+                            Image(systemName: "safari")
+                        }
+                    }
+                }
+                
+//                ToolbarItem(placement: .topBarTrailing) {
+//                    Button(action: {
+//                        dismiss()
+//                    }, label: {
+//                        Text("Dismiss")
+//                    })
+//                }
+            }
+    }
+}
+

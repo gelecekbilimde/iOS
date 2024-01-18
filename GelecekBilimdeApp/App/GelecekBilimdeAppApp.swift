@@ -22,7 +22,7 @@ struct GelecekBilimdeAppApp: SwiftUI.App {
                 BookmarkView()
                     .tabItem { Image(systemName: "bookmark") }
                 
-                ProfileView()
+                AboutTabView()
                     .tabItem { Image(systemName: "person") }
             }
         }

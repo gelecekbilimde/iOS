@@ -70,7 +70,7 @@ struct ArticleDetailView: View {
                 }
                 .aspectRatio(CGSize(width: 16, height: 9), contentMode: .fill)
                 .frame(maxWidth: .infinity, maxHeight: 210)
-                WebView(htmlString: service.htmlContent(content: content), size: $size)
+                HTMLView(htmlString: service.htmlContent(content: content), size: $size)
                     .frame(
                         minWidth: 0,
                         maxWidth: .infinity,
