@@ -19,7 +19,7 @@ struct HTMLView: UIViewRepresentable {
     // 2
     func makeUIView(context: Context) -> WKWebView {
         webView.scrollView.showsVerticalScrollIndicator = false
-        webView.scrollView.isScrollEnabled = false //<-- Here
+        webView.scrollView.isScrollEnabled = true //<-- Here
         webView.navigationDelegate = context.coordinator
         return webView
     }

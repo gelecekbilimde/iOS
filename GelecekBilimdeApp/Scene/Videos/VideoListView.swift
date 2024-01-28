@@ -51,6 +51,7 @@ struct VideoListView: View {
                                     } placeholder: {
                                         Color.gray.opacity(0.5)
                                     }
+                                    .frame(height: 240)
                                     .clipShape(RoundedRectangle(cornerRadius: 16))
                                     
                                     Image(.icons8PlayButton)

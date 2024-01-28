@@ -18,6 +18,8 @@ final class ArticleDetailService: ObservableObject {
     @Published var article: ArticleResult? = nil
     @Published var error: Error? = nil
     
+    var width: CGFloat = UIScreen.main.bounds.width - 32
+    
     @MainActor
     func retrieveContent() async {
         let request = ArticleDetailRequest(id: id)
@@ -57,34 +59,49 @@ struct ArticleDetailView: View {
     }
     
     var body: some View {
-        ScrollView {
+        Group {
             if let article = service.article,
                let content = article.content?.rendered {
-                RemoteImage(url: article.coverUrl) {
-                    $0.scaledToFill()
-                } placeholder: {
-                    ZStack {
-                        Color.gray
-                        Image(systemName: "bookmark")
+                
+                if service.htmlContent(content: content).count > 15000 {
+                    
+                    HTMLView(htmlString: service.htmlContent(content: content), size: $size)
+                        .padding(.horizontal, 16)
+//                        .frame(maxHeight: .infinity)
+                } else {
+                    ScrollView {
+                        RemoteImage(url: article.coverUrl) {
+                            $0.scaledToFill()
+                        } placeholder: {
+                            ZStack {
+                                Color.gray
+                                Image(systemName: "bookmark")
+                            }
+                        }
+                        .aspectRatio(CGSize(width: 16, height: 9), contentMode: .fill)
+                        .frame(maxWidth: .infinity, maxHeight: 210)
+                        .padding(.bottom, 24)
+                        HTMLView(htmlString: service.htmlContent(content: content), size: $size)
+                            .padding(.trailing, 16)
+                            .frame(
+                                minWidth: 0,
+                                idealWidth: service.width,
+//                                maxWidth: .infinity,
+                                minHeight: 0,
+                                idealHeight: size.height,
+                                maxHeight: .infinity
+                            )
                     }
+                    
                 }
-                .aspectRatio(CGSize(width: 16, height: 9), contentMode: .fill)
-                .frame(maxWidth: .infinity, maxHeight: 210)
-                HTMLView(htmlString: service.htmlContent(content: content), size: $size)
-                    .frame(
-                        minWidth: 0,
-                        maxWidth: .infinity,
-                        minHeight: 0,
-                        idealHeight: size.height,
-                        maxHeight: .infinity
-                    )
             } else {
                 ProgressView()
-                    
+                  
             }
         }
+        .padding(.horizontal, 8)
         .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
         .task {
             await service.retrieveContent()
         }
