@@ -63,7 +63,7 @@ struct ArticleDetailView: View {
             if let article = service.article,
                let content = article.content?.rendered {
                 
-                if service.htmlContent(content: content).count > 15000 {
+                if service.htmlContent(content: content).count > 35000 {
                     
                     HTMLView(htmlString: service.htmlContent(content: content), size: $size)
                         .padding(.horizontal, 16)
