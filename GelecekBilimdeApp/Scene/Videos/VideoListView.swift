@@ -15,7 +15,6 @@ final class VideoListService: ObservableObject {
     func fetchData() async {
         
         let request = VideoListRequest()
-        guard let request else { return }
         
         do {
             let data: VideoListResponse = try await BaseAPI.shared.execute(request: try request.urlRequest())

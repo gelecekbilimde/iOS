@@ -19,6 +19,13 @@ public enum NetworkError: String, LocalizedError {
     }
 }
 
+enum Secrets: String {
+    case youtubeApi = "REDACTED"
+    case channelID = "UC03cpKIZShIWoSBhfVE5bog"
+    case playlistId = "UU03cpKIZShIWoSBhfVE5bog"
+
+}
+
 protocol BaseNetwork {
     func execute<T: Decodable>(request: URLRequest) async throws -> T
 }
