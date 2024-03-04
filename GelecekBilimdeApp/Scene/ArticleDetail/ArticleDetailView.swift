@@ -99,6 +99,7 @@ struct ArticleDetailView: View {
                   
             }
         }
+        .preferredColorScheme(.light)
         .padding(.horizontal, 8)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.large)

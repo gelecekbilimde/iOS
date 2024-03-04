@@ -25,7 +25,7 @@ enum AboutViewSection: Int, CaseIterable {
     var rows: [AboutViewRow] {
         switch self {
         case .supportUs: [.supportUs]
-        case .socialMedia: [.twitch, .youtube, .twitter, .instagram, .spotify]
+        case .socialMedia: [.youtube, .twitter, .instagram, .spotify]
         case .developerInfo: [.canyoldas]
         }
     }
@@ -35,7 +35,7 @@ enum AboutViewRow: Int, Identifiable {
     var id: Int { rawValue }
     
     case supportUs = 0
-    case twitch
+//    case twitch
     case youtube
     case twitter
     case instagram
@@ -45,7 +45,7 @@ enum AboutViewRow: Int, Identifiable {
     var title: String {
         switch self {
         case .supportUs: "Bizi destekle"
-        case .twitch: "Twitch"
+//        case .twitch: "Twitch"
         case .youtube: "Youtube"
         case .twitter: "Twitter"
         case .instagram: "Instagram"
@@ -57,7 +57,7 @@ enum AboutViewRow: Int, Identifiable {
     var icon: Image {
         switch self {
         case .supportUs: Image(.supportIcon)
-        case .twitch: Image(.twitchIcon)
+//        case .twitch: Image(.twitchIcon)
         case .youtube: Image(.youtubeWhiteIcon)
         case .twitter: Image(.twitterIcon)
         case .instagram: Image(.instagramIcon)
@@ -69,7 +69,7 @@ enum AboutViewRow: Int, Identifiable {
     var url: URL? {
         switch self {
         case .supportUs: URL(string: "https://www.gelecekbilimde.net/destek")
-        case .twitch: URL(string: "https://www.twitch.tv/gelecekbilimde")
+//        case .twitch: URL(string: "https://www.twitch.tv/gelecekbilimde")
         case .youtube: URL(string: "https://www.youtube.com/channel/UC03cpKIZShIWoSBhfVE5bog")
         case .twitter: URL(string: "https://twitter.com/gelecekbilimde")
         case .instagram: URL(string: "https://www.instagram.com/gelecekbilimde")
