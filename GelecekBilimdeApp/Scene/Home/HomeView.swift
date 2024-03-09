@@ -14,7 +14,7 @@ struct HomeView: View {
     @State private var showDatePicker: Bool = false
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ScrollViewReader { scroll in
                 StyledList {
                     Section {

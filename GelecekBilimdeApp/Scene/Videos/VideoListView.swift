@@ -31,7 +31,7 @@ struct VideoListView: View {
     @Environment(\.openURL) var openURL
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             StyledList {
                 ForEach(service.items, id: \.id) { item in
                     Button {
