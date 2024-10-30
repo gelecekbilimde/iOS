@@ -69,7 +69,7 @@ struct ArticleDetailView: View {
                 } else {
                     ScrollView {
                         RemoteImage(url: article.coverUrl) {
-                            $0.scaledToFill()
+                            $0.aspectRatio(contentMode: .fit)
                         } placeholder: {
                             ZStack {
                                 Color.gray
