@@ -11,12 +11,16 @@ enum AboutViewSection: Int, CaseIterable {
     var id: Int { rawValue }
     
     case supportUs = 0
+    case joinUs
     case socialMedia
     case developerInfo
-    
+ 
     var title: String {
         switch self {
         case .supportUs: "Destekle"
+        case.joinUs: "Aramıza Katıl"
+            //Gönüllümüz ol tarzı bir şey
+            //birlikte.gelecekbilimde.net
         case .socialMedia: "Sosyal Medya"
         case .developerInfo: "Geliştirici Bilgileri"
         }
@@ -25,8 +29,12 @@ enum AboutViewSection: Int, CaseIterable {
     var rows: [AboutViewRow] {
         switch self {
         case .supportUs: [.supportUs]
-        case .socialMedia: [.youtube, .twitter, .instagram, .spotify]
-        case .developerInfo: [.canyoldas]
+        case .joinUs:[.joinToUs]
+        case .socialMedia: [.youtube, .x, .instagram, .spotify]
+        case .developerInfo: [.canyoldas,.melihatalay]
+        
+       
+            
         }
     }
 }
@@ -35,46 +43,59 @@ enum AboutViewRow: Int, Identifiable {
     var id: Int { rawValue }
     
     case supportUs = 0
-//    case twitch
+    case joinToUs
+
     case youtube
-    case twitter
+    case x
     case instagram
     case spotify
     case canyoldas
+    case melihatalay
+   
     
     var title: String {
         switch self {
         case .supportUs: "Bizi destekle"
-//        case .twitch: "Twitch"
+
+        case.joinToUs :"Aramıza Katıl"
         case .youtube: "Youtube"
-        case .twitter: "Twitter"
+        case .x: "x"
         case .instagram: "Instagram"
         case .spotify: "Spotify"
         case .canyoldas: "Can Yoldaş"
+        case .melihatalay:"Melih Atalay"
         }
     }
     
     var icon: Image {
         switch self {
+            
         case .supportUs: Image(.supportIcon)
-//        case .twitch: Image(.twitchIcon)
+        case.joinToUs: Image(.communityIcon)
+
         case .youtube: Image(.youtubeWhiteIcon)
-        case .twitter: Image(.twitterIcon)
+        case .x: Image(.xIcon)
         case .instagram: Image(.instagramIcon)
         case .spotify: Image(.spotifyIcon)
         case .canyoldas: Image(.developerIcon)
+        case .melihatalay: Image(.developerIcon)
+       
+       
         }
     }
     
     var url: URL? {
         switch self {
         case .supportUs: URL(string: "https://www.gelecekbilimde.net/destek")
-//        case .twitch: URL(string: "https://www.twitch.tv/gelecekbilimde")
+        case .joinToUs:URL(string:"https://docs.google.com/forms/d/e/1FAIpQLSdsFcsi7s_hl65jF2pAt2GPxsmdmFc6liSjTsgy1XKAJTSEzg/viewform")
+
         case .youtube: URL(string: "https://www.youtube.com/channel/UC03cpKIZShIWoSBhfVE5bog")
-        case .twitter: URL(string: "https://twitter.com/gelecekbilimde")
+        case .x: URL(string: "https://twitter.com/gelecekbilimde")
         case .instagram: URL(string: "https://www.instagram.com/gelecekbilimde")
         case .spotify: URL(string: "https://open.spotify.com/show/7sOZipKq6PbX2REe9zqLml?nd=1")
         case .canyoldas: URL(string: "https://www.github.com/canyoldas0")
+        case .melihatalay: URL(string: "https://www.github.com/MelihAtalay")
+      
         }
     }
 }
@@ -127,3 +148,4 @@ struct AboutTabView: View {
 #Preview {
     AboutTabView()
 }
+

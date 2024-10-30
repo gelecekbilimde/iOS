@@ -24,6 +24,43 @@ extension Date {
         return (before,after)
     }
 }
+extension Date {
+    func monthYearString() -> (before: String, after: String) {
+        let calendar = Calendar.current
+        var components = calendar.dateComponents([.year, .month], from: self)
+        
+        guard let year = components.year, let month = components.month else {
+            return ("", "")
+        }
+        
+      
+        if month == 12 {
+            components.year = year + 1
+            components.month = 1
+        } else {
+            components.month = month + 1
+        }
+        let nextMonth = calendar.date(from: components)
+        let before = nextMonth?.iso8601String ?? ""
+        
+        
+        components.year = year
+        components.month = month
+        let currentMonth = calendar.date(from: components)
+        let after = currentMonth?.iso8601String ?? ""
+        
+        return (before, after)
+    }
+}
+
+extension Date {
+    var iso8601String: String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withDashSeparatorInDate, .withColonSeparatorInTime, .withTimeZone]
+        return formatter.string(from: self)
+    }
+}
+
 
 extension Optional where Wrapped == Date {
     
@@ -32,3 +69,4 @@ extension Optional where Wrapped == Date {
         return gbAPIComponent()
     }
 }
+

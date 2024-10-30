@@ -49,13 +49,21 @@ struct ArticleCardView: View {
                 Spacer()
                     
                     Button {
-                        Task { @MainActor in 
+                        Task { @MainActor in
                             let isBookmarked = await BookmarkManager.shared.toggleBookmark(for: article)
                             self.article.isBookmarked = isBookmarked
                         }
                     } label: {
                         Image(systemName: article.isBookmarked ? "bookmark.fill": "bookmark")
+                            .font(.title)
+                        
+                            
+                                                                               
                     }
+                  
+                    
+               
+                    
                 }
                 
                 Text( "\(article.title ?? "")")
@@ -81,3 +89,4 @@ func getApiFormatter() -> DateFormatter {
     formatter.calendar = Calendar.current
     return formatter
 }
+

@@ -68,7 +68,13 @@ struct VideoListResponse: Decodable {
             case thumbnailsDefault = "default"
             case medium, high, standard, maxres
         }
+        
+        var maxresThumbnail: Default? {
+            // maxres varsa döndür, yoksa thumbnailsDefault'ı döndür
+            return maxres ?? thumbnailsDefault
+        }
     }
+
     
     struct ResourceID: Codable {
         let kind, videoID: String?
@@ -85,3 +91,4 @@ struct VideoListResponse: Decodable {
         let width, height: Int?
     }
 }
+

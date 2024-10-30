@@ -43,7 +43,8 @@ struct VideoListView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             if let snippet = item.snippet,
                                let thumbnails = snippet.thumbnails,
-                               let url = thumbnails.thumbnailsDefault?.url {
+                               let url = thumbnails.maxres?.url { // maxres thumbnail'ı kullan
+                                
                                 ZStack(alignment: .topTrailing) {
                                     RemoteImage(url: URL(string: url)) {
                                         $0.scaledToFill()
@@ -72,8 +73,6 @@ struct VideoListView: View {
                             .padding(.bottom, 16)
                         }
                     }
-
-                
                 }
             }
             .navigationTitle("Youtube Videoları")
@@ -85,3 +84,5 @@ struct VideoListView: View {
 #Preview {
     VideoListView()
 }
+
+

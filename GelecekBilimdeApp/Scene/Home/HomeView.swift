@@ -12,8 +12,10 @@ struct HomeView: View {
     
     @StateObject var service: HomeService = HomeService()
     @State private var showDatePicker: Bool = false
-    
+    @StateObject private var networkManager = NetworkManager()
+  
     var body: some View {
+       
         NavigationStack {
             ScrollViewReader { scroll in
                 StyledList {
@@ -34,9 +36,26 @@ struct HomeView: View {
                             }
                         } else if !service.isLoading {
                             // TODO:  Maybe a better icon?
-                            if #available(iOS 17.0, *) {
-                                ContentUnavailableView("Herhangi bir sonuc bulunamadi", systemImage: "magnifyingglass")
-                            } else {
+//                            if #available(iOS 17.0, *) {
+//                                ContentUnavailableView("Herhangi bir sonuc bulunamadi", systemImage: "magnifyingglass")
+//                            }
+                            
+                            if (NetworkManager().isConnected == false) {
+                                
+                                VStack {
+                                    Image(systemName: "network.slash")
+                                        .resizable()
+                                        .frame(width: 56, height: 56)
+                                    Text("İnternet Bağlantısı Yok")
+                                        .font(.title)
+                                        
+                                }
+                                .frame(maxWidth: .infinity)
+                                
+                            }
+                            
+                            
+                            else {
                                 VStack {
                                     Image(systemName: "magnifyingglass")
                                         .resizable()
@@ -44,7 +63,7 @@ struct HomeView: View {
                                     Text("Herhangi bir sonuc bulunamadi")
                                         .font(.title)
                                 }
-                                .frame(maxWidth: .infinity)
+                               
                             }
                         }
                     } header: {
@@ -80,7 +99,8 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $showDatePicker, content: {
-                DatePickerSheet(date: $service.selectedDate, title: "Tarih secin")
+                //DatePickerSheet(date: $service.selectedDate, title: "Tarih secin")
+                MonthYearPickerSheet(date: $service.selectedDate, title: "Tarih secin")
             })
             .animation(.easeInOut, value: service.articles)
             .navigationTitle("Ana sayfa")
@@ -95,3 +115,4 @@ struct HomeView: View {
 #Preview {
     HomeView()
 }
+
