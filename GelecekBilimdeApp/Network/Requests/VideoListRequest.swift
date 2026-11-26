@@ -16,8 +16,8 @@ struct VideoListRequest: Requestable {
     
     init(maxResults: Int = 50) {
         self.part = "snippet"
-        self.playlistId = Secrets.playlistId.rawValue
-        self.key = Secrets.youtubeApi.rawValue
+        self.playlistId = Secrets.playlistId
+        self.key = Secrets.youtubeApi
         self.maxResults = maxResults
     }
     
