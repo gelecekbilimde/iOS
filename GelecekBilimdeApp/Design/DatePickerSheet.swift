@@ -1,3 +1,4 @@
+
 //
 //  DatePickerSheet.swift
 //  GelecekBilimdeApp
@@ -27,7 +28,7 @@ struct DatePickerSheet: View {
         let calendar = Calendar.current
         let startComponent = Date.now
         let endComponent =  DateComponents(year: 2000, month: 1, day: 1)
-        return calendar.date(from: endComponent)!...startComponent 
+        return calendar.date(from: endComponent)!...startComponent
     }
     
     var body: some View {
@@ -72,3 +73,4 @@ struct DatePickerSheet: View {
 #Preview {
     DatePickerSheet(date: .constant(Date()), title: "Select a date")
 }
+

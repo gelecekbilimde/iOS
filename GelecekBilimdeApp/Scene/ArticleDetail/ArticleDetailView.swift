@@ -33,19 +33,19 @@ final class ArticleDetailService: ObservableObject {
     }
     
     func htmlContent(content: String) -> String {
-            """
-            <html>
-            <head>
-            <meta name="viewport" content="width=device-width, initial scale=1">
-            <style> p { color: black; } figcaption { color: black; } img { height: 200; width: 300; } a { color: black; }
-            li { color: black; } h1 { color: black; } h2 { color: black; } h3 { color: black; } h4 { color: black; }
-            </style>
-            </head>
-            <body style="background-color: white;font-family:Arial">
-            \(content)
-            </body>
-            </html>
-            """
+        """
+        <html>
+        <head>
+        <meta name="viewport" content="width=device-width, initial scale=1">
+        <style> p { color: black; } figcaption { color: black; } img { height: 200; width: 300; } a { color: black; }
+        li { color: black; } h1 { color: black; } h2 { color: black; } h3 { color: black; } h4 { color: black; }
+        </style>
+        </head>
+        <body style="background-color: white;font-family:Arial">
+        \(content)
+        </body>
+        </html>
+        """
     }
 }
 
@@ -64,14 +64,12 @@ struct ArticleDetailView: View {
                let content = article.content?.rendered {
                 
                 if service.htmlContent(content: content).count > 35000 {
-                    
                     HTMLView(htmlString: service.htmlContent(content: content), size: $size)
                         .padding(.horizontal, 16)
-//                        .frame(maxHeight: .infinity)
                 } else {
                     ScrollView {
                         RemoteImage(url: article.coverUrl) {
-                            $0.scaledToFill()
+                            $0.aspectRatio(contentMode: .fit)
                         } placeholder: {
                             ZStack {
                                 Color.gray
@@ -86,17 +84,14 @@ struct ArticleDetailView: View {
                             .frame(
                                 minWidth: 0,
                                 idealWidth: service.width,
-//                                maxWidth: .infinity,
                                 minHeight: 0,
                                 idealHeight: size.height,
                                 maxHeight: .infinity
                             )
                     }
-                    
                 }
             } else {
                 ProgressView()
-                  
             }
         }
         .preferredColorScheme(.light)
@@ -112,3 +107,4 @@ struct ArticleDetailView: View {
 //#Preview {
 //    ArticleDetailView()
 //}
+

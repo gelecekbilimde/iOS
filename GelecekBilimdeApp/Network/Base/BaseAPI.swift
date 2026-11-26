@@ -19,11 +19,18 @@ public enum NetworkError: String, LocalizedError {
     }
 }
 
-enum Secrets: String {
-    case youtubeApi = "REDACTED"
-    case channelID = "UC03cpKIZShIWoSBhfVE5bog"
-    case playlistId = "UU03cpKIZShIWoSBhfVE5bog"
-
+enum Secrets {
+    static var youtubeApi: String {
+        Bundle.main.object(forInfoDictionaryKey: "YOUTUBE_API_KEY") as? String ?? ""
+    }
+    static var channelID: String {
+        (Bundle.main.object(forInfoDictionaryKey: "CHANNEL_ID") as? String)
+            .flatMap { $0.isEmpty ? nil : $0 } ?? "UC03cpKIZShIWoSBhfVE5bog"
+    }
+    static var playlistId: String {
+        (Bundle.main.object(forInfoDictionaryKey: "PLAYLIST_ID") as? String)
+            .flatMap { $0.isEmpty ? nil : $0 } ?? "UU03cpKIZShIWoSBhfVE5bog"
+    }
 }
 
 protocol BaseNetwork {
