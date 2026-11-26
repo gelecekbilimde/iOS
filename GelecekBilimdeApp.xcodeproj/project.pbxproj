@@ -36,7 +36,6 @@
 		1E285DCE2B26183B005B6DD1 /* RemoteImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DCD2B26183B005B6DD1 /* RemoteImage.swift */; };
 		1E285DD02B261F24005B6DD1 /* VideoListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DCF2B261F24005B6DD1 /* VideoListView.swift */; };
 		1E285DD22B262022005B6DD1 /* String+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E285DD12B262022005B6DD1 /* String+Extension.swift */; };
-		1E584E102B3850E30084DC17 /* Realm in Frameworks */ = {isa = PBXBuildFile; productRef = 1E584E0F2B3850E30084DC17 /* Realm */; };
 		1E584E122B3850E30084DC17 /* RealmSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 1E584E112B3850E30084DC17 /* RealmSwift */; };
 		1E75BFEB2B373ECD0091610A /* LocalStorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E75BFEA2B373ECD0091610A /* LocalStorageManager.swift */; };
 		1E9E251A2B2EF92700A55599 /* DatePickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E9E25192B2EF92700A55599 /* DatePickerSheet.swift */; };
@@ -134,7 +133,6 @@
 				1E285DCC2B261832005B6DD1 /* NukeVideo in Frameworks */,
 				7B7F188B2CC443F9005AE5E8 /* FirebaseAnalyticsWithoutAdIdSupport in Frameworks */,
 				1EDBC1402B2A21B800DA6557 /* OrderedCollections in Frameworks */,
-				1E584E102B3850E30084DC17 /* Realm in Frameworks */,
 				7B7F18912CC443F9005AE5E8 /* FirebaseMessaging in Frameworks */,
 				7B7F18872CC443F9005AE5E8 /* FirebaseAnalytics in Frameworks */,
 				1EDBC13E2B2A21B800DA6557 /* DequeModule in Frameworks */,
@@ -372,7 +370,6 @@
 				1EDBC13B2B2A21B800DA6557 /* Collections */,
 				1EDBC13D2B2A21B800DA6557 /* DequeModule */,
 				1EDBC13F2B2A21B800DA6557 /* OrderedCollections */,
-				1E584E0F2B3850E30084DC17 /* Realm */,
 				1E584E112B3850E30084DC17 /* RealmSwift */,
 				7B7F18862CC443F9005AE5E8 /* FirebaseAnalytics */,
 				7B7F18882CC443F9005AE5E8 /* FirebaseAnalyticsOnDeviceConversion */,
@@ -632,7 +629,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.2.0;
+				MARKETING_VERSION = 2.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.gelecekbilimde.GelecekBilimde;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -666,7 +663,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.2.0;
+				MARKETING_VERSION = 2.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.gelecekbilimde.GelecekBilimde;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -712,8 +709,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/realm/realm-swift.git";
 			requirement = {
-				branch = master;
-				kind = branch;
+				kind = upToNextMajorVersion;
+				minimumVersion = 10.0.0;
 			};
 		};
 		1EDBC13A2B2A21B800DA6557 /* XCRemoteSwiftPackageReference "swift-collections" */ = {
@@ -754,11 +751,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 1E285DC42B261832005B6DD1 /* XCRemoteSwiftPackageReference "Nuke" */;
 			productName = NukeVideo;
-		};
-		1E584E0F2B3850E30084DC17 /* Realm */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 1E584E0E2B3850E30084DC17 /* XCRemoteSwiftPackageReference "realm-swift" */;
-			productName = Realm;
 		};
 		1E584E112B3850E30084DC17 /* RealmSwift */ = {
 			isa = XCSwiftPackageProductDependency;
