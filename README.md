@@ -12,7 +12,7 @@ Gelecek Bilimde'nin iOS uygulaması (SwiftUI, iOS 16+). Makaleleri gelecekbilimd
 
    `YOUTUBE_API_KEY`, `CHANNEL_ID` ve `PLAYLIST_ID` değerlerini doldurun. Bu dosya git'e eklenmez. Değerler `Config.xcconfig` üzerinden build ayarlarına, oradan `Info.plist`'e aktarılır. Dosya yoksa proje yine derlenir ama video listesi boş gelir.
 
-2. `GelecekBilimdeApp.xcodeproj` dosyasını Xcode ile açın; Swift Package bağımlılıkları (Firebase, Nuke, Realm, Swift Collections) otomatik indirilir.
+2. `GelecekBilimdeApp.xcodeproj` dosyasını Xcode ile açın; Swift Package bağımlılıkları (Firebase, Nuke, Swift Collections) otomatik indirilir.
 
 ## Bildirimler
 

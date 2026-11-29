@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import RealmSwift
 import Firebase
 import UserNotifications
 import FirebaseAnalytics
@@ -41,7 +40,6 @@ struct GelecekBilimdeAppApp: SwiftUI.App {
                     .tabItem { Label("Hakkında", systemImage: "person") }
             }
         }
-        .environment(\.realmConfiguration, .defaultConfiguration)
     }
 }
 
