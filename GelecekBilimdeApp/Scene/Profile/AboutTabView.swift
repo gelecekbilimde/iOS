@@ -116,10 +116,10 @@ struct AboutTabView: View {
         NavigationStack(path: $path) {
             List {
                 Section {
-                    Toggle("Yeni videolar", isOn: $notificationPreferences.newVideos)
-                    Toggle("Canlı yayınlar", isOn: $notificationPreferences.liveStreams)
+                    Toggle("Yeni YouTube videoları", isOn: $notificationPreferences.newVideos)
+                    Toggle("Canlı yayınlar (Kick ve YouTube)", isOn: $notificationPreferences.liveStreams)
                 } header: {
-                    Text("YouTube bildirimleri")
+                    Text("Bildirim tercihleri")
                 } footer: {
                     Text("Bildirim gelmiyorsa iPhone Ayarlar > Gelecek Bilimde > Bildirimler bölümünden izin verildiğini kontrol edin.")
                 }

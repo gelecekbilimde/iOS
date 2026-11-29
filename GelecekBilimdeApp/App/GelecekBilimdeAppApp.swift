@@ -64,7 +64,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         UNUserNotificationCenter.current().delegate = self
 
         // Bildirim izni artık açılışta değil, kullanıcı ilk açılış ekranında
-        // YouTube bildirimlerini seçtiğinde isteniyor (NotificationPreferences).
+        // Bildirimleri seçtiğinde isteniyor (NotificationPreferences).
         if NotificationPreferences.shared.wantsAnyNotification {
             application.registerForRemoteNotifications()
         }
@@ -124,8 +124,9 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
             logger.debug("Message ID: \(messageID)")
         }
 
-        // YouTube bildirimine tıklanınca videoyu aç (YouTube uygulaması varsa orada açılır).
-        if let urlString = userInfo["url"] as? String, let url = URL(string: urlString) {
+        // YouTube/Kick bildirimine tıklanınca videoyu ya da canlı yayını aç
+        // (ilgili uygulama yüklüyse orada açılır).
+        if let url = NotificationPreferences.openableURL(from: userInfo["url"]) {
             DispatchQueue.main.async {
                 UIApplication.shared.open(url)
             }
