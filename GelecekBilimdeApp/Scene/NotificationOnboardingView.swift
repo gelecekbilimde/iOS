@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// İlk açılışta gösterilen YouTube bildirim tercih ekranı.
+/// İlk açılışta gösterilen bildirim tercih ekranı.
 struct NotificationOnboardingView: View {
 
     @ObservedObject var preferences: NotificationPreferences
@@ -23,18 +23,18 @@ struct NotificationOnboardingView: View {
                 .foregroundStyle(.tint)
                 .accessibilityHidden(true)
 
-            Text("YouTube'da olanları kaçırma")
+            Text("Yayınlarımızı kaçırma")
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
 
-            Text("Gelecek Bilimde kanalında yeni video ya da canlı yayın olduğunda sana haber verelim mi? Tercihini istediğin zaman Hakkında sekmesinden değiştirebilirsin.")
+            Text("Gelecek Bilimde YouTube kanalında yeni video olduğunda ya da Kick veya YouTube'da canlı yayına başladığımızda sana haber verelim mi? Tercihini istediğin zaman Hakkında sekmesinden değiştirebilirsin.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
 
             VStack(spacing: 12) {
-                Toggle("Yeni videolar", isOn: $newVideos)
+                Toggle("Yeni YouTube videoları", isOn: $newVideos)
                 Divider()
-                Toggle("Canlı yayınlar", isOn: $liveStreams)
+                Toggle("Canlı yayınlar (Kick ve YouTube)", isOn: $liveStreams)
             }
             .padding()
             .background(

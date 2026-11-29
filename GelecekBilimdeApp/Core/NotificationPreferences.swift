@@ -8,7 +8,7 @@ import UIKit
 import UserNotifications
 import FirebaseMessaging
 
-/// YouTube bildirim tercihleri. Seçimler cihazda saklanır ve FCM konu
+/// Bildirim tercihleri (YouTube yeni videolar, Kick ve YouTube canlı yayınlar). Seçimler cihazda saklanır ve FCM konu
 /// aboneliklerine yansıtılır. Backend bu konulara bildirim gönderir.
 final class NotificationPreferences: ObservableObject {
 
@@ -17,6 +17,20 @@ final class NotificationPreferences: ObservableObject {
     enum Topic {
         static let newVideo = "youtube-yeni-video"
         static let liveStream = "youtube-canli-yayin"
+        static let kickLiveStream = "kick-canli-yayin"
+    }
+
+    /// Bildirime tıklanınca açılmasına izin verilen adresler.
+    private static let allowedURLPrefixes = [
+        "https://www.youtube.com/",
+        "https://kick.com/"
+    ]
+
+    /// Bildirimdeki adres YouTube videosu ya da Kick yayınıysa açılacak URL'yi döner.
+    static func openableURL(from value: Any?) -> URL? {
+        guard let string = value as? String,
+              allowedURLPrefixes.contains(where: { string.hasPrefix($0) }) else { return nil }
+        return URL(string: string)
     }
 
     private enum Key {
@@ -68,7 +82,10 @@ final class NotificationPreferences: ObservableObject {
     func syncTopics() {
         guard hasChosen else { return }
         setSubscription(Topic.newVideo, enabled: newVideos)
+        // "Canlı yayınlar" tercihi hem Kick hem YouTube yayınlarını kapsar; böylece
+        // daha önce seçim yapmış kullanıcılar da Kick bildirimlerini otomatik alır.
         setSubscription(Topic.liveStream, enabled: liveStreams)
+        setSubscription(Topic.kickLiveStream, enabled: liveStreams)
     }
 
     @MainActor
