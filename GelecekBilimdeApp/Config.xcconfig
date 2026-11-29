@@ -1,0 +1,10 @@
+// Uygulama hedefinin temel yapılandırması (repoda takip edilir).
+// Gerçek değerler gitignore'daki secrets.xcconfig dosyasından gelir:
+//   cp GelecekBilimdeApp/secrets.xcconfig.example GelecekBilimdeApp/secrets.xcconfig
+// Dosya yoksa değerler boş kalır ve proje yine derlenir (ör. CI'da).
+
+YOUTUBE_API_KEY =
+CHANNEL_ID =
+PLAYLIST_ID =
+
+#include? "secrets.xcconfig"

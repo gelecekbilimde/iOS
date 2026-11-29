@@ -1,0 +1,30 @@
+name: Pull Request Checker
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Gerçek anahtarlar CI'da kullanılmaz: secrets.xcconfig olmadan Config.xcconfig
+      # boş değerlerle derlenir. Simülatör build'i imza gerektirmez.
+      - name: Build (iOS Simulator)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project GelecekBilimdeApp.xcodeproj \
+            -scheme GelecekBilimdeApp \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build | tail -n 200

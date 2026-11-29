@@ -4,3 +4,6 @@ secrets.xcconfig
 .DS_Store
 *.p12
 *.mobileprovision
+xcuserdata/
+DerivedData/
+build/

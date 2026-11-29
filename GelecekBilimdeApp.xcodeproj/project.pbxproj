@@ -64,7 +64,7 @@
 		7B7F18942CC5420C005AE5E8 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7B7F18932CC5420C005AE5E8 /* FirebaseCore */; };
 		7B7F189A2CC5B043005AE5E8 /* ArticleDetailRequset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B7F18992CC5B043005AE5E8 /* ArticleDetailRequset.swift */; };
 		7BBAD5E72CCFF2F400AE7FDD /* NetworkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BBAD5E62CCFF2F400AE7FDD /* NetworkManager.swift */; };
-		FB8916492B9F980B0024E263 /* secrets.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = FB8916482B9F980B0024E263 /* secrets.xcconfig */; };
+		C1A0DE032C00000000000003 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C1A0DE022C00000000000002 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -113,7 +113,8 @@
 		7B7F18922CC4526D005AE5E8 /* GelecekBilimdeApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GelecekBilimdeApp.entitlements; sourceTree = "<group>"; };
 		7B7F18992CC5B043005AE5E8 /* ArticleDetailRequset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleDetailRequset.swift; sourceTree = "<group>"; };
 		7BBAD5E62CCFF2F400AE7FDD /* NetworkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkManager.swift; sourceTree = "<group>"; };
-		FB8916482B9F980B0024E263 /* secrets.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = secrets.xcconfig; sourceTree = SOURCE_ROOT; };
+		C1A0DE012C00000000000001 /* Config.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		C1A0DE022C00000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -234,7 +235,8 @@
 				1ECFBB642B249D590001D732 /* Scene */,
 				1ECFBB632B249D0C0001D732 /* App */,
 				1ECFBB592B249CFB0001D732 /* Assets.xcassets */,
-				FB8916482B9F980B0024E263 /* secrets.xcconfig */,
+				C1A0DE012C00000000000001 /* Config.xcconfig */,
+				C1A0DE022C00000000000002 /* PrivacyInfo.xcprivacy */,
 				1ECFBB5B2B249CFB0001D732 /* Preview Content */,
 			);
 			path = GelecekBilimdeApp;
@@ -427,7 +429,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FB8916492B9F980B0024E263 /* secrets.xcconfig in Resources */,
+				C1A0DE032C00000000000003 /* PrivacyInfo.xcprivacy in Resources */,
 				1ECFBB5D2B249CFB0001D732 /* Preview Assets.xcassets in Resources */,
 				1ECFBB5A2B249CFB0001D732 /* Assets.xcassets in Resources */,
 				7B7F18842CC443A4005AE5E8 /* GoogleService-Info.plist in Resources */,
@@ -607,6 +609,7 @@
 		};
 		1ECFBB612B249CFB0001D732 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C1A0DE012C00000000000001 /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -641,6 +644,7 @@
 		};
 		1ECFBB622B249CFB0001D732 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C1A0DE012C00000000000001 /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
