@@ -25,6 +25,9 @@ struct GelecekBilimdeAppApp: SwiftUI.App {
                 HomeView()
                     .tabItem { Label("Ana Sayfa", systemImage: "house") }
 
+                FeedView()
+                    .tabItem { Label("Akış", systemImage: "sparkles.rectangle.stack") }
+
                 VideoListView()
                     .tabItem {
                         Label {

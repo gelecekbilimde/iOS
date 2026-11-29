@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C1A0DE0D2C0000000000000D /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE0C2C0000000000000C /* FeedView.swift */; };
+		C1A0DE0B2C0000000000000B /* FeedAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE0A2C0000000000000A /* FeedAPI.swift */; };
+		C1A0DE092C00000000000009 /* FeedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE082C00000000000008 /* FeedModels.swift */; };
 		C1A0DE072C00000000000007 /* NotificationOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE062C00000000000006 /* NotificationOnboardingView.swift */; };
 		C1A0DE052C00000000000005 /* NotificationPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE042C00000000000004 /* NotificationPreferences.swift */; };
 		1E083A272B485882000E2C53 /* BookmarkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E083A262B485882000E2C53 /* BookmarkManager.swift */; };
@@ -69,6 +72,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		C1A0DE0C2C0000000000000C /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
+		C1A0DE0A2C0000000000000A /* FeedAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedAPI.swift; sourceTree = "<group>"; };
+		C1A0DE082C00000000000008 /* FeedModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedModels.swift; sourceTree = "<group>"; };
 		C1A0DE062C00000000000006 /* NotificationOnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationOnboardingView.swift; sourceTree = "<group>"; };
 		C1A0DE042C00000000000004 /* NotificationPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPreferences.swift; sourceTree = "<group>"; };
 		1E083A262B485882000E2C53 /* BookmarkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkManager.swift; sourceTree = "<group>"; };
@@ -263,6 +269,7 @@
 		1ECFBB642B249D590001D732 /* Scene */ = {
 			isa = PBXGroup;
 			children = (
+				C1A0DE0C2C0000000000000C /* FeedView.swift */,
 				C1A0DE062C00000000000006 /* NotificationOnboardingView.swift */,
 				1E21BEC82B265983009A6365 /* ArticleDetail */,
 				1ECFBB6D2B249DD60001D732 /* Videos */,
@@ -294,6 +301,8 @@
 		1ECFBB672B249D640001D732 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				C1A0DE0A2C0000000000000A /* FeedAPI.swift */,
+				C1A0DE082C00000000000008 /* FeedModels.swift */,
 				C1A0DE042C00000000000004 /* NotificationPreferences.swift */,
 				1E75BFE72B373E5C0091610A /* Persistency */,
 				1E285DA12B24ACD2005B6DD1 /* Models */,
@@ -445,6 +454,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C1A0DE0D2C0000000000000D /* FeedView.swift in Sources */,
+				C1A0DE0B2C0000000000000B /* FeedAPI.swift in Sources */,
+				C1A0DE092C00000000000009 /* FeedModels.swift in Sources */,
 				C1A0DE072C00000000000007 /* NotificationOnboardingView.swift in Sources */,
 				C1A0DE052C00000000000005 /* NotificationPreferences.swift in Sources */,
 				1ECFBB772B24A4D00001D732 /* BookmarkView.swift in Sources */,
