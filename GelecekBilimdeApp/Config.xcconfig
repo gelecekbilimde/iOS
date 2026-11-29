@@ -7,4 +7,9 @@ YOUTUBE_API_KEY =
 CHANNEL_ID =
 PLAYLIST_ID =
 
+// Gelecek Bilimde backend'inin kök adresi (bilim akışı için), ör.:
+//   FEED_API_BASE_URL = https:/$()/api.gelecekbilimde.net
+// ("//" xcconfig'te yorum başlattığı için "/$()/" yazılır.)
+FEED_API_BASE_URL =
+
 #include? "secrets.xcconfig"
