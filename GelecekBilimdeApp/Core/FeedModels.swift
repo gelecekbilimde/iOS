@@ -1,0 +1,88 @@
+//
+//  FeedModels.swift
+//  GelecekBilimdeApp
+//
+//  Backend'in /api/v1/feed yanıt modelleri.
+//
+
+import Foundation
+
+enum FeedItemType: String, Codable, CaseIterable, Identifiable {
+    case article = "ARTICLE"
+    case news = "NEWS"
+    case paper = "PAPER"
+    case video = "VIDEO"
+    case event = "EVENT"
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .article: "Makale"
+        case .news: "Haber"
+        case .paper: "Bilimsel Yayın"
+        case .video: "Video"
+        case .event: "Etkinlik"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .article: "doc.text"
+        case .news: "newspaper"
+        case .paper: "graduationcap"
+        case .video: "play.rectangle"
+        case .event: "calendar"
+        }
+    }
+}
+
+struct FeedItem: Decodable, Identifiable, Hashable {
+    let id: String
+    let type: FeedItemType
+    let title: String
+    let summary: String?
+    let url: URL
+    let imageUrl: URL?
+    let language: String
+    let category: String
+    let categoryLabel: String?
+    let sourceName: String?
+    let publishedAt: Date
+    let eventStartAt: Date?
+    let eventEndAt: Date?
+    let eventCity: String?
+    let online: Bool?
+}
+
+struct FeedPage: Decodable {
+    let content: [FeedItem]
+    let pageNumber: Int?
+    let totalPageCount: Int?
+}
+
+struct FeedFilters: Decodable {
+    struct Option: Decodable, Hashable, Identifiable {
+        let value: String
+        let label: String
+        var id: String { value }
+    }
+
+    struct Source: Decodable, Hashable, Identifiable {
+        let id: String
+        let name: String
+        let language: String
+        let type: String
+    }
+
+    let categories: [Option]
+    let languages: [Option]
+    let sources: [Source]
+    let eventCities: [String]
+}
+
+/// Backend'in tüm başarılı yanıtlarını saran zarf.
+struct SuccessEnvelope<T: Decodable>: Decodable {
+    let isSuccess: Bool?
+    let result: T
+}

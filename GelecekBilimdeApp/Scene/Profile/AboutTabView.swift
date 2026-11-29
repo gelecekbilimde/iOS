@@ -107,6 +107,7 @@ struct AboutTabView: View {
     }
     
     @State var path: [AboutPath] = []
+    @ObservedObject private var notificationPreferences = NotificationPreferences.shared
     @Environment(\.openURL) var openURL
     
     var sections: [AboutViewSection] = AboutViewSection.allCases
@@ -114,6 +115,17 @@ struct AboutTabView: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
+                Section {
+                    Toggle("Yeni videolar", isOn: $notificationPreferences.newVideos)
+                    Toggle("Canlı yayınlar", isOn: $notificationPreferences.liveStreams)
+                } header: {
+                    Text("YouTube bildirimleri")
+                } footer: {
+                    Text("Bildirim gelmiyorsa iPhone Ayarlar > Gelecek Bilimde > Bildirimler bölümünden izin verildiğini kontrol edin.")
+                }
+                .textCase(.none)
+                .disabled(!notificationPreferences.hasChosen)
+
                 ForEach(sections, id: \.id) { section in
                     Section {
                         ForEach(section.rows, id: \.id) { row in

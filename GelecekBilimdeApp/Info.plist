@@ -8,6 +8,8 @@
 	</array>
 	<key>CHANNEL_ID</key>
 	<string>$(CHANNEL_ID)</string>
+	<key>FEED_API_BASE_URL</key>
+	<string>$(FEED_API_BASE_URL)</string>
 	<key>FirebaseAppDelegateProxyEnabled</key>
 	<false/>
 	<key>PLAYLIST_ID</key>

@@ -17,12 +17,16 @@ import FirebaseMessaging
 struct GelecekBilimdeAppApp: SwiftUI.App {
     // AppDelegate'i uygulamanın içine dahil ediyoruz
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @StateObject private var notificationPreferences = NotificationPreferences.shared
 
     var body: some Scene {
         WindowGroup {
             TabView {
                 HomeView()
                     .tabItem { Label("Ana Sayfa", systemImage: "house") }
+
+                FeedView()
+                    .tabItem { Label("Akış", systemImage: "sparkles.rectangle.stack") }
 
                 VideoListView()
                     .tabItem {
@@ -39,6 +43,9 @@ struct GelecekBilimdeAppApp: SwiftUI.App {
                 AboutTabView()
                     .tabItem { Label("Hakkında", systemImage: "person") }
             }
+            .sheet(isPresented: .constant(!notificationPreferences.hasChosen)) {
+                NotificationOnboardingView(preferences: notificationPreferences)
+            }
         }
     }
 }
@@ -54,24 +61,14 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         Analytics.setAnalyticsCollectionEnabled(true)
 
         Messaging.messaging().delegate = self
-        
-        // Uzaktan bildirimleri yapılandır
         UNUserNotificationCenter.current().delegate = self
-        requestNotificationAuthorization()
-        
-        application.registerForRemoteNotifications()
-        return true
-    }
 
-    func requestNotificationAuthorization() {
-        let authOptions: UNAuthorizationOptions = [.alert, .badge, .sound]
-        UNUserNotificationCenter.current().requestAuthorization(options: authOptions) { granted, error in
-            if let error {
-                self.logger.error(error)
-            } else {
-                self.logger.info("Notification permission granted: \(granted)")
-            }
+        // Bildirim izni artık açılışta değil, kullanıcı ilk açılış ekranında
+        // YouTube bildirimlerini seçtiğinde isteniyor (NotificationPreferences).
+        if NotificationPreferences.shared.wantsAnyNotification {
+            application.registerForRemoteNotifications()
         }
+        return true
     }
 
     // Info.plist'te FirebaseAppDelegateProxyEnabled = NO olduğu için APNs token'ı
@@ -98,6 +95,10 @@ extension AppDelegate: MessagingDelegate {
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         // Token yalnızca debug build'lerde loglanır (bildirim testi için).
         logger.debug("FCM Token: \(fcmToken ?? "")")
+        // Token yenilenince konu aboneliklerini tekrar uygula.
+        if fcmToken != nil {
+            NotificationPreferences.shared.syncTopics()
+        }
     }
 }
 
@@ -121,6 +122,13 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
 
         if let messageID = userInfo[gcmMessageIDKey] {
             logger.debug("Message ID: \(messageID)")
+        }
+
+        // YouTube bildirimine tıklanınca videoyu aç (YouTube uygulaması varsa orada açılır).
+        if let urlString = userInfo["url"] as? String, let url = URL(string: urlString) {
+            DispatchQueue.main.async {
+                UIApplication.shared.open(url)
+            }
         }
 
         completionHandler()

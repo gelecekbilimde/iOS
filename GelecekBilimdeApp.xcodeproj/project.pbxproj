@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C1A0DE0D2C0000000000000D /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE0C2C0000000000000C /* FeedView.swift */; };
+		C1A0DE0B2C0000000000000B /* FeedAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE0A2C0000000000000A /* FeedAPI.swift */; };
+		C1A0DE092C00000000000009 /* FeedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE082C00000000000008 /* FeedModels.swift */; };
+		C1A0DE072C00000000000007 /* NotificationOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE062C00000000000006 /* NotificationOnboardingView.swift */; };
+		C1A0DE052C00000000000005 /* NotificationPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0DE042C00000000000004 /* NotificationPreferences.swift */; };
 		1E083A272B485882000E2C53 /* BookmarkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E083A262B485882000E2C53 /* BookmarkManager.swift */; };
 		1E083A292B489A26000E2C53 /* ArticleItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E083A282B489A26000E2C53 /* ArticleItem.swift */; };
 		1E083A2E2B49C83F000E2C53 /* VideoListRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E083A2D2B49C83F000E2C53 /* VideoListRequest.swift */; };
@@ -67,6 +72,11 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		C1A0DE0C2C0000000000000C /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
+		C1A0DE0A2C0000000000000A /* FeedAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedAPI.swift; sourceTree = "<group>"; };
+		C1A0DE082C00000000000008 /* FeedModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedModels.swift; sourceTree = "<group>"; };
+		C1A0DE062C00000000000006 /* NotificationOnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationOnboardingView.swift; sourceTree = "<group>"; };
+		C1A0DE042C00000000000004 /* NotificationPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPreferences.swift; sourceTree = "<group>"; };
 		1E083A262B485882000E2C53 /* BookmarkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkManager.swift; sourceTree = "<group>"; };
 		1E083A282B489A26000E2C53 /* ArticleItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleItem.swift; sourceTree = "<group>"; };
 		1E083A2B2B48C03C000E2C53 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -259,6 +269,8 @@
 		1ECFBB642B249D590001D732 /* Scene */ = {
 			isa = PBXGroup;
 			children = (
+				C1A0DE0C2C0000000000000C /* FeedView.swift */,
+				C1A0DE062C00000000000006 /* NotificationOnboardingView.swift */,
 				1E21BEC82B265983009A6365 /* ArticleDetail */,
 				1ECFBB6D2B249DD60001D732 /* Videos */,
 				1ECFBB6C2B249DD20001D732 /* Bookmarks */,
@@ -289,6 +301,9 @@
 		1ECFBB672B249D640001D732 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				C1A0DE0A2C0000000000000A /* FeedAPI.swift */,
+				C1A0DE082C00000000000008 /* FeedModels.swift */,
+				C1A0DE042C00000000000004 /* NotificationPreferences.swift */,
 				1E75BFE72B373E5C0091610A /* Persistency */,
 				1E285DA12B24ACD2005B6DD1 /* Models */,
 				1E285DAB2B25DDC7005B6DD1 /* AppLoger.swift */,
@@ -439,6 +454,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C1A0DE0D2C0000000000000D /* FeedView.swift in Sources */,
+				C1A0DE0B2C0000000000000B /* FeedAPI.swift in Sources */,
+				C1A0DE092C00000000000009 /* FeedModels.swift in Sources */,
+				C1A0DE072C00000000000007 /* NotificationOnboardingView.swift in Sources */,
+				C1A0DE052C00000000000005 /* NotificationPreferences.swift in Sources */,
 				1ECFBB772B24A4D00001D732 /* BookmarkView.swift in Sources */,
 				1E285DB42B25DE59005B6DD1 /* URLRequest+Extension.swift in Sources */,
 				1ECFBB692B249D7C0001D732 /* HomeView.swift in Sources */,
