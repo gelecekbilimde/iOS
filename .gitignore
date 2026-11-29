@@ -1,0 +1,9 @@
+secrets.xcconfig
+.env*
+!.env.example
+.DS_Store
+*.p12
+*.mobileprovision
+xcuserdata/
+DerivedData/
+build/

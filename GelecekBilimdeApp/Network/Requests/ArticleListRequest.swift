@@ -1,15 +1,23 @@
-//
-//  ArticleListRequest.swift
-//  GelecekBilimdeApp
-//
-//  Created by Can Yoldas on 10/12/2023.
-//
-
 import Foundation
-
 struct ArticleListRequest: Requestable {
-    let page: Int? 
-    let category: String?
+    let page: Int?
+    let categories: Int?
+    let before: String?
+    let after: String?
+    
+    init(page: Int?, categories: Int?, selectedDay: Date?) {
+        self.page = page
+        self.categories = categories
+        
+        if let selectedDay = selectedDay {
+            let selectedDayComponents = selectedDay.monthYearString()
+            self.before = selectedDayComponents.before
+            self.after = selectedDayComponents.after
+        } else {
+            self.before = nil
+            self.after = nil
+        }
+    }
 
     func urlRequest() throws -> URLRequest {
         try ApiServiceProvider.returnUrlRequest(
@@ -18,15 +26,8 @@ struct ArticleListRequest: Requestable {
             data: self
         )
     }
+    
+    
 }
 
-struct ArticleListResponse: Decodable {
-    let id: Int
-//    let date: Date
-//    let title: Rendered
-}
-
-struct Rendered: Decodable {
-    let rendered: String?
-}
 
