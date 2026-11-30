@@ -65,7 +65,13 @@ final class FeedAPI {
         self.decoder = decoder
     }
 
-    func fetchFeed(query: FeedQuery, page: Int, size: Int = 20) async throws -> FeedPage {
+    /// Backend adresi tanımlı değilse akış kaynakların RSS akışlarından cihazda oluşturulur (Android ile aynı).
+    var usesBackend: Bool { baseURL != nil }
+
+    func fetchFeed(query: FeedQuery, page: Int, size: Int = 20, forceRefresh: Bool = false) async throws -> FeedPage {
+        guard baseURL != nil else {
+            return try await RssFeedRepository.shared.search(query, page: page, size: size, forceRefresh: forceRefresh)
+        }
         var items: [URLQueryItem] = [
             URLQueryItem(name: "page", value: String(page)),
             URLQueryItem(name: "size", value: String(size))
@@ -82,6 +88,7 @@ final class FeedAPI {
     }
 
     func fetchFilters() async throws -> FeedFilters {
+        guard baseURL != nil else { return RssFeedRepository.filters() }
         try await get("api/v1/feed/filters", queryItems: [])
     }
 

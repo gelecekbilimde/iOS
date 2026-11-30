@@ -99,6 +99,24 @@ final class GelecekBilimdeAppUITests: XCTestCase {
         waitFor(app.navigationBars["Makaleler"], "Makaleden geri dönülemedi")
     }
 
+    func testFeedShowsCardsFromSources() {
+        launch()
+        openTab("Akış")
+        waitFor(app.navigationBars["Bilim Akışı"], "Bilim Akışı açılmadı")
+        let title = element("feed_title")
+        waitFor(title, timeout: 60, "Akış kartları yüklenmedi (backend yokken RSS kaynaklarından gelmeli)")
+        waitFor(element("feed_meta"), "Akış kartında konu satırı yok")
+        waitFor(element("feed_share"), "Akış kartında paylaş düğmesi yok")
+        let summaries = app.descendants(matching: .any).matching(identifier: "feed_summary").allElementsBoundByIndex
+            .prefix(10).map(\.label)
+        XCTAssertFalse(summaries.contains { $0.contains("Published online:") }, "Özette dergi künyesi kaldı: \(summaries)")
+        screenshot("Bilim Akışı")
+        title.tap()
+        waitFor(app.buttons["Kapat"], "Akış öğesi açılmadı")
+        screenshot("Akış öğesi")
+        app.buttons["Kapat"].tap()
+    }
+
     func testVideoOpensWithDescription() {
         launch()
         openTab("Videolar")
