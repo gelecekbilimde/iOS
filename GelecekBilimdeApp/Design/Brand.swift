@@ -7,14 +7,8 @@
 
 import SwiftUI
 
-extension Color {
-    /// GB yeşili #00B73B
-    static let gbGreen = Color("GBGreen")
-    /// GB mavisi #096882
-    static let gbBlue = Color("GBBlue")
-    /// Hakkında kartının koyu GB mavisi zemini #08262E (GB yeşili yazı 5.9:1 okunur)
-    static let gbHero = Color("GBHero")
-}
+// Renkler Assets.xcassets içinde (GBGreen #00B73B, GBBlue #096882, GBHero #08262E);
+// Xcode bunlardan Color.gbGreen / .gbBlue / .gbHero sembollerini kendisi üretiyor.
 
 enum Links {
     static let website = URL(string: "https://gelecekbilimde.net")!
