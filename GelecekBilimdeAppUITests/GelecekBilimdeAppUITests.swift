@@ -1,0 +1,160 @@
+//
+//  GelecekBilimdeAppUITests.swift
+//  GelecekBilimdeAppUITests
+//
+//  Her PR'da CI'da simülatörde çalışan uçtan uca testler. Gerçek internet içeriğini (site, YouTube,
+//  podcast akışı) kullanır. Bir test hata verirse testi gevşetmek yerine uygulamadaki hata düzeltilmeli.
+//  Her adımın ekran görüntüsü test sonucuna (TestResults.xcresult) eklenir.
+//
+
+import XCTest
+
+final class GelecekBilimdeAppUITests: XCTestCase {
+
+    private var app: XCUIApplication!
+    private let networkTimeout: TimeInterval = 45
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+    }
+
+    // MARK: - Yardımcılar
+
+    private func launch(skipOnboarding: Bool = true) {
+        app.launchArguments = ["-ui-testing"] + (skipOnboarding ? ["-skip-onboarding"] : [])
+        app.launch()
+    }
+
+    private func element(_ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    private func waitFor(_ element: XCUIElement, timeout: TimeInterval = 15,
+                         _ message: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element.waitForExistence(timeout: timeout), message, file: file, line: line)
+    }
+
+    private func screenshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func openTab(_ title: String) {
+        let tab = app.tabBars.buttons[title]
+        waitFor(tab, "\(title) sekmesi yok")
+        tab.tap()
+    }
+
+    /// Öğe görünene kadar listeyi kaydırır.
+    private func scrollTo(_ element: XCUIElement, maxSwipes: Int = 10) {
+        var swipes = 0
+        while !(element.exists && element.isHittable) && swipes < maxSwipes {
+            app.swipeUp()
+            swipes += 1
+        }
+    }
+
+    // MARK: - Testler
+
+    func testOnboardingAppearsOnFirstLaunchAndCanBeSkipped() {
+        launch(skipOnboarding: false)
+        let skip = app.buttons["Şimdi değil"]
+        waitFor(skip, "İlk açılışta bildirim tercihi ekranı çıkmadı")
+        screenshot("01 İlk açılış")
+        skip.tap()
+        XCTAssertTrue(skip.waitForNonExistence(timeout: 10), "İlk açılış ekranı kapanmadı")
+        waitFor(app.tabBars.buttons["Makaleler"], "Sekmeler görünmedi")
+    }
+
+    func testTabsShowTheirScreens() {
+        launch()
+        let tabs: [(tab: String, title: String)] = [
+            ("Makaleler", "Makaleler"),
+            ("Akış", "Bilim Akışı"),
+            ("Videolar", "Videolar"),
+            ("Podcast", "Podcast"),
+            ("Kaydedilenler", "Kaydedilenler")
+        ]
+        for (tab, title) in tabs {
+            openTab(tab)
+            waitFor(app.navigationBars[title], "\(tab) sekmesinde '\(title)' başlığı yok")
+            XCTAssertTrue(app.tabBars.buttons[tab].isSelected, "\(tab) sekmesi seçili değil")
+            screenshot("Sekme: \(tab)")
+        }
+    }
+
+    func testArticleOpensInReader() {
+        launch()
+        let row = element("article_row")
+        waitFor(row, timeout: networkTimeout, "Makale listesi yüklenmedi")
+        sleep(2) // yükleniyor görünümü bitsin
+        screenshot("Makaleler")
+        row.tap()
+        waitFor(app.webViews.firstMatch, timeout: networkTimeout, "Makale okuyucuda açılmadı")
+        screenshot("Makale")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        waitFor(app.navigationBars["Makaleler"], "Makaleden geri dönülemedi")
+    }
+
+    func testVideoOpensWithDescription() {
+        launch()
+        openTab("Videolar")
+        let row = element("video_row")
+        waitFor(row, timeout: networkTimeout, "Video listesi yüklenmedi")
+        screenshot("Videolar")
+        row.tap()
+        waitFor(element("video_title"), timeout: 20, "Video sayfasında başlık yok")
+        waitFor(app.webViews.firstMatch, "Video oynatıcı yok")
+        let toggle = element("description_toggle")
+        if toggle.exists {
+            scrollTo(toggle)
+            toggle.tap()
+            waitFor(app.buttons["Daha az"], "Açıklama genişlemedi")
+        }
+        screenshot("Video")
+    }
+
+    func testPodcastEpisodeOpensPlayerAndMiniPlayer() {
+        launch()
+        openTab("Podcast")
+        waitFor(element("podcast_title"), timeout: networkTimeout, "Podcast akışı yüklenmedi")
+        let episode = element("episode_row")
+        waitFor(episode, "Podcast bölümü yok")
+        screenshot("Podcast")
+        episode.tap()
+        waitFor(element("player_title"), "Oynatıcı açılmadı")
+        let playPause = element("player_play_pause")
+        waitFor(playPause, "Oynat düğmesi yok")
+        waitFor(element("sleep_timer"), "Uyku zamanlayıcısı yok")
+        playPause.tap()
+        screenshot("Oynatıcı")
+        app.buttons["Bitti"].tap()
+        waitFor(element("mini_player"), "Mini oynatıcı görünmedi")
+        screenshot("Mini oynatıcı")
+    }
+
+    func testAboutSheetAndAppInfo() {
+        launch()
+        let about = element("about_button")
+        waitFor(about, "Hakkında düğmesi yok")
+        about.tap()
+        waitFor(app.navigationBars["Hakkında"], "Hakkında açılmadı")
+        waitFor(element("donate_button"), "Bizi destekle düğmesi yok")
+        waitFor(element("volunteer_button"), "Gönüllü ol düğmesi yok")
+        screenshot("Hakkında")
+
+        let appInfo = element("app_info_row")
+        scrollTo(appInfo)
+        waitFor(element("made_with_love"), timeout: 5, "Sevgiyle satırı yok")
+        screenshot("Hakkında alt kısım")
+        appInfo.tap()
+        waitFor(app.navigationBars["Uygulama hakkında"], "Uygulama hakkında açılmadı")
+        screenshot("Uygulama hakkında")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["Bitti"].firstMatch.tap()
+        waitFor(app.tabBars.buttons["Makaleler"], "Hakkında kapanmadı")
+    }
+}

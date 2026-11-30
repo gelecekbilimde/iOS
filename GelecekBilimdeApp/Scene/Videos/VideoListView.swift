@@ -54,7 +54,6 @@ struct VideoListView: View {
         .navigationTitle("Videolar")
         .refreshable { await service.fetchData() }
         .task { if service.items.isEmpty { await service.fetchData() } }
-        .accessibilityIdentifier("videos_screen")
     }
 }
 

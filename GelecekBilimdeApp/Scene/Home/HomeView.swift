@@ -31,6 +31,8 @@ struct HomeView: View {
                                                 .frame(width: 0)
                                         })
                                     )
+                                    .accessibilityElement(children: .contain)
+                                    .accessibilityIdentifier("article_row")
                                     .onAppear { service.cursor = service.articles[index].id }
                                     .if(service.isLoading) { $0.redacted(reason: .placeholder)}
                             }
@@ -100,7 +102,6 @@ struct HomeView: View {
             .animation(.easeInOut, value: service.articles)
             .navigationTitle("Makaleler")
             .navigationBarTitleDisplayMode(.large)
-            .accessibilityIdentifier("articles_screen")
             .task {
                 await service.fetchInitialData()
             }

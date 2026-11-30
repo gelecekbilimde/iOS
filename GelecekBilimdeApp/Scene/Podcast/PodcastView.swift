@@ -67,7 +67,6 @@ struct PodcastView: View {
         .navigationTitle("Podcast")
         .task { await service.load() }
         .sheet(isPresented: $showPlayer) { NowPlayingView() }
-        .accessibilityIdentifier("podcast_screen")
     }
 
     @ViewBuilder

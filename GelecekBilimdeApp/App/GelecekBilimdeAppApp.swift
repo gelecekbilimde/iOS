@@ -21,6 +21,10 @@ struct GelecekBilimdeAppApp: SwiftUI.App {
 
     @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .system
 
+    init() {
+        UITestSupport.prepare()
+    }
+
     var body: some Scene {
         WindowGroup {
             // Apple'ın kendi bileşenleri: iOS 26'da sekme ve araç çubukları otomatik olarak Liquid Glass olur.
@@ -47,6 +51,26 @@ struct GelecekBilimdeAppApp: SwiftUI.App {
                     .interactiveDismissDisabled()
             }
         }
+    }
+}
+
+/// Arayüz testleri (GelecekBilimdeAppUITests) için açılış argümanları. Yalnızca DEBUG derlemesinde çalışır.
+/// `-ui-testing`: her test temiz cihaz durumuyla başlar. `-skip-onboarding`: ilk açılış ekranı bildirimler kapalı
+/// seçilmiş sayılır (izin penceresi çıkmaz).
+enum UITestSupport {
+    static func prepare() {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        guard args.contains("-ui-testing"), let domain = Bundle.main.bundleIdentifier else { return }
+        let defaults = UserDefaults.standard
+        defaults.removePersistentDomain(forName: domain)
+        if args.contains("-skip-onboarding") {
+            defaults.set(false, forKey: "notifications.newVideos")
+            defaults.set(false, forKey: "notifications.liveStreams")
+            defaults.set(false, forKey: "notifications.newArticles")
+            defaults.set(true, forKey: "notifications.hasChosen")
+        }
+        #endif
     }
 }
 

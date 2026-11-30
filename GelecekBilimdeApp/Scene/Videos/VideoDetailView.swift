@@ -43,7 +43,6 @@ struct VideoDetailView: View {
                     .accessibilityLabel("YouTube'da aç")
             }
         }
-        .accessibilityIdentifier("video_detail_screen")
     }
 
     private var details: some View {

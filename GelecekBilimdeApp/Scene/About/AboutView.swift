@@ -88,7 +88,6 @@ struct AboutView: View {
                 }
             }
         }
-        .accessibilityIdentifier("about_screen")
     }
 }
 
@@ -213,7 +212,6 @@ struct AppInfoView: View {
         }
         .navigationTitle("Uygulama hakkında")
         .navigationBarTitleDisplayMode(.inline)
-        .accessibilityIdentifier("app_info_screen")
     }
 }
 

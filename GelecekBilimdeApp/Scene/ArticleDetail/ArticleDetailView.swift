@@ -112,7 +112,6 @@ struct ArticleDetailView: View {
             let sources = await ArticleSources.load(postId: article.id)
             if !sources.isEmpty { web.appendSources(ArticleSources.html(sources)) }
         }
-        .accessibilityIdentifier("article_detail_screen")
     }
 
     @ToolbarContentBuilder
