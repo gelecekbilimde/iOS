@@ -113,6 +113,38 @@ final class GelecekBilimdeAppUITests: XCTestCase {
         screenshot("Bilim Akışı")
     }
 
+    func testFeedSourceFilterAndDownloads() {
+        launch()
+        openTab("Akış")
+        waitFor(app.navigationBars["Bilim Akışı"], "Bilim Akışı açılmadı")
+        let filters = app.navigationBars["Bilim Akışı"].buttons["Filtreler"]
+        waitFor(filters, "Filtreler düğmesi yok")
+        filters.tap()
+        let sources = app.buttons["Kaynaklar: Tümü"]
+        waitFor(sources, timeout: 30, "Filtre menüsünde Kaynaklar yok")
+        sources.tap()
+        waitFor(app.navigationBars["Kaynaklar"], "Kaynak listesi açılmadı")
+        waitFor(app.switches["Evrim Ağacı"], "Kaynak listesinde Evrim Ağacı yok")
+        screenshot("Kaynaklar")
+        app.buttons["Vazgeç"].tap()
+
+        // İndirilmiş yayın yokken İndirilenler boş durum gösterir (çökmez).
+        let downloads = app.buttons["İndirilenler"]
+        scrollChipsTo(downloads)
+        downloads.tap()
+        waitFor(app.staticTexts["İçerik bulunamadı"], "İndirilenler boş durumu görünmedi")
+        screenshot("İndirilenler")
+    }
+
+    private func scrollChipsTo(_ element: XCUIElement) {
+        var swipes = 0
+        let chip = app.buttons["Haber"]
+        while !(element.exists && element.isHittable) && swipes < 5 {
+            chip.swipeLeft()
+            swipes += 1
+        }
+    }
+
     func testFeedItemOpensInReader() {
         launch()
         openTab("Akış")

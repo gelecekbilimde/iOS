@@ -83,6 +83,14 @@ enum RssSources {
         return nil
     }
 
+    /// "https://arxiv.org/abs/2611.35552v1" → "2611.35552"
+    static func arxivId(_ url: String) -> String? {
+        guard let regex = try? NSRegularExpression(pattern: "arxiv\\.org/abs/([^?#]+?)(v\\d+)?$", options: [.caseInsensitive]),
+              let match = regex.firstMatch(in: url, range: NSRange(url.startIndex..., in: url)),
+              let range = Range(match.range(at: 1), in: url) else { return nil }
+        return String(url[range])
+    }
+
     /// Dergilerin düzeltme ve geri çekme duyuruları; akışta etiketle gösterilir.
     private static let retraction = try! NSRegularExpression(
         pattern: "^(retraction note|retraction:|retracted article|expression of concern|editorial expression of concern)",
@@ -229,6 +237,8 @@ struct RssEntry {
     var authors: [String] = []
     /// content:encoded / Atom content (okuma sayfası için tam metin olabilir)
     var content: String?
+    /// arXiv <arxiv:comment>: "Accepted for publication in …. 18 pages, 7 figures"
+    var comment: String?
 }
 
 /// Bağımlılıksız, hataya dayanıklı RSS/Atom ayrıştırıcı.
@@ -320,6 +330,9 @@ final class RssParser: NSObject, XMLParserDelegate {
             if dateText == nil { dateText = value }
         case "yt:videoid":
             entry.videoId = value
+        case "arxiv:comment":
+            let comment = RssText.clean(value)
+            if !comment.isEmpty { entry.comment = comment }
         case "category":
             if !value.isEmpty { entry.categories.append(value) }
         case "name", "dc:creator":
@@ -457,6 +470,7 @@ actor RssFeedRepository {
             (query.type == nil || item.type == query.type)
                 && (query.category == nil || item.category == query.category)
                 && (query.language == nil || item.language == query.language)
+                && !query.excludedSources.contains(item.sourceName ?? "")
                 && (search.isEmpty
                     || item.title.lowercased(with: Locale(identifier: "tr_TR")).contains(search)
                     || (item.summary ?? "").lowercased(with: Locale(identifier: "tr_TR")).contains(search))
@@ -470,7 +484,7 @@ actor RssFeedRepository {
         FeedFilters(
             categories: RssCategory.allCases.map { .init(value: $0.rawValue, label: $0.label) },
             languages: RssSources.languageLabels.map { .init(value: $0.0, label: $0.1) },
-            sources: [],
+            sources: RssSources.all.map { .init(id: $0.name, name: $0.name, language: $0.language, type: $0.type.rawValue) },
             eventCities: []
         )
     }
@@ -518,7 +532,11 @@ actor RssFeedRepository {
             author: authorLine(entry.authors),
             notice: RssSources.noticeLabel(entry.title),
             authors: entry.authors.isEmpty ? nil : Array(NSOrderedSet(array: entry.authors)).compactMap { $0 as? String }.joined(separator: ", "),
-            content: body
+            content: body,
+            paperInfo: source.categoryFromSource
+                ? [RssSources.arxivId(entry.link), entry.categories.first].compactMap { $0 }.joined(separator: " · ")
+                : nil,
+            comment: entry.comment
         )
     }
 

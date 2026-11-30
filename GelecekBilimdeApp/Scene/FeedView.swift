@@ -46,7 +46,8 @@ final class FeedViewModel: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         do {
-            let result = try await api.fetchFeed(query: query, page: page, forceRefresh: force)
+            let result = try await api.fetchFeed(query: query, page: page, forceRefresh: force,
+                                                 sources: filters?.sources ?? [])
             self.page = result.pageNumber ?? page
             self.totalPages = result.totalPageCount ?? page
             items = replacing ? result.content : items + result.content.filter { new in
@@ -66,6 +67,7 @@ struct FeedView: View {
     @StateObject private var viewModel = FeedViewModel()
     @State private var selectedItem: FeedItem?
     @State private var detailItem: FeedItem?
+    @State private var showsSources = false
 
     var body: some View {
         Group {
@@ -133,6 +135,16 @@ struct FeedView: View {
             )) {
                 if let item = detailItem { FeedDetailView(item: item) }
             }
+            .sheet(isPresented: $showsSources) {
+                FeedSourcesSheet(sources: (viewModel.filters?.sources ?? []).map(\.name), excluded: $viewModel.query.excludedSources)
+            }
+            .onChange(of: viewModel.query.excludedSources) { excluded in
+                UserDefaults.standard.set(Array(excluded), forKey: FeedQuery.excludedSourcesKey)
+            }
+            .onChange(of: detailItem) { item in
+                // Okuma sayfasında indirilen/silinen yayınlar listeye yansısın.
+                if item == nil, viewModel.query.downloadedOnly { Task { await viewModel.reload() } }
+            }
             .task {
                 await viewModel.loadFilters()
                 if viewModel.items.isEmpty { await viewModel.reload() }
@@ -160,13 +172,20 @@ struct FeedView: View {
     private var typeChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                chip(title: "Tümü", isSelected: viewModel.query.type == nil) {
+                chip(title: "Tümü", isSelected: viewModel.query.type == nil && !viewModel.query.downloadedOnly) {
+                    viewModel.query.downloadedOnly = false
                     viewModel.query.type = nil
                 }
                 ForEach(FeedItemType.allCases) { type in
-                    chip(title: type.label, isSelected: viewModel.query.type == type) {
+                    chip(title: type.label, isSelected: viewModel.query.type == type && !viewModel.query.downloadedOnly) {
+                        viewModel.query.downloadedOnly = false
                         viewModel.query.type = type
                     }
+                }
+                // Cihaza indirilen yayınlar (çevrim dışı da açılır).
+                chip(title: "İndirilenler", isSelected: viewModel.query.downloadedOnly) {
+                    viewModel.query.type = nil
+                    viewModel.query.downloadedOnly = true
                 }
             }
             .padding(.horizontal)
@@ -199,6 +218,13 @@ struct FeedView: View {
                     Text(option.label).tag(Optional(option.value))
                 }
             }
+            if !(viewModel.filters?.sources ?? []).isEmpty {
+                Button {
+                    showsSources = true
+                } label: {
+                    Label(viewModel.query.excludedSources.isEmpty ? "Kaynaklar: Tümü" : "Kaynaklar: seçili", systemImage: "checklist")
+                }
+            }
             if viewModel.query.type == .event {
                 Toggle("Sadece online", isOn: $viewModel.query.onlineOnly)
                 Picker("Şehir", selection: $viewModel.query.city) {
@@ -217,7 +243,7 @@ struct FeedView: View {
 
     private var hasActiveFilters: Bool {
         viewModel.query.category != nil || viewModel.query.language != nil
-            || viewModel.query.city != nil || viewModel.query.onlineOnly
+            || viewModel.query.city != nil || viewModel.query.onlineOnly || !viewModel.query.excludedSources.isEmpty
     }
 }
 
@@ -323,7 +349,18 @@ private struct FeedCard: View {
 private struct FeedDetailView: View {
     let item: FeedItem
     @State private var showsSource = false
+    @State private var pdf: DownloadedPDF?
+    @State private var isDownloading = false
+    @State private var isDownloaded = false
+    @State private var downloadFailed = false
     @Environment(\.openURL) private var openURL
+
+    private struct DownloadedPDF: Identifiable {
+        let url: URL
+        var id: URL { url }
+    }
+
+    private var canDownload: Bool { PaperStore.pdfURL(for: item.url) != nil || isDownloaded }
 
     private var body_: String? { item.content ?? item.summary }
 
@@ -347,6 +384,11 @@ private struct FeedDetailView: View {
 
                 Text(sourceLine)
                     .font(.footnote.weight(.semibold))
+
+                if let comment = item.comment, !comment.isEmpty {
+                    Text(comment)
+                        .font(.footnote.weight(.semibold))
+                }
 
                 Divider().padding(.vertical, 4)
 
@@ -386,12 +428,47 @@ private struct FeedDetailView: View {
                 .controlSize(.large)
                 .padding(.top, 8)
 
-                Button { showsSource = true } label: {
-                    Text("Kaynağında oku").fontWeight(.semibold).frame(maxWidth: .infinity)
+                if canDownload {
+                    Button { downloadAndRead() } label: {
+                        Group {
+                            if isDownloading { ProgressView() }
+                            else { Text(isDownloaded ? "Oku (indirildi)" : "İndir ve oku").fontWeight(.semibold) }
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .disabled(isDownloading)
+                    .accessibilityIdentifier("feed_download_button")
+
+                    Text(isDownloaded ? "Cihazında kayıtlı; çevrim dışı da açılır." : "Bir kez indirilir, çevrim dışı da açılır.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+
+                    if isDownloaded {
+                        Button("İndirileni sil", role: .destructive) {
+                            PaperStore.delete(item)
+                            isDownloaded = false
+                        }
+                        .font(.footnote)
+                    }
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .accessibilityIdentifier("feed_read_button")
+
+                if canDownload {
+                    Button { showsSource = true } label: {
+                        Text("Kaynağında oku").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .accessibilityIdentifier("feed_read_button")
+                } else {
+                    Button { showsSource = true } label: {
+                        Text("Kaynağında oku").fontWeight(.semibold).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .accessibilityIdentifier("feed_read_button")
+                }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 32)
@@ -413,13 +490,86 @@ private struct FeedDetailView: View {
                     }
             }
         }
+        .sheet(item: $pdf) { file in
+            NavigationStack {
+                PaperPDFView(url: file.url)
+                    .ignoresSafeArea(edges: .bottom)
+                    .navigationTitle(item.title)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .navigationBarLeading) { Button("Kapat") { pdf = nil } }
+                        ToolbarItem(placement: .topBarTrailing) { ShareLink(item: file.url) { Image(systemName: "square.and.arrow.up") } }
+                    }
+            }
+        }
+        .alert("İndirilemedi", isPresented: $downloadFailed) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text("İnternet bağlantını kontrol et ya da kaynağında oku.")
+        }
+        .onAppear { isDownloaded = PaperStore.isDownloaded(item) }
         .accessibilityIdentifier("feed_detail")
+    }
+
+    private func downloadAndRead() {
+        isDownloading = true
+        Task {
+            do {
+                let file = try await PaperStore.download(item)
+                isDownloaded = true
+                pdf = DownloadedPDF(url: file)
+            } catch {
+                downloadFailed = true
+            }
+            isDownloading = false
+        }
     }
 
     private var sourceLine: String {
         let date = item.publishedAt == .distantPast ? nil
             : item.publishedAt.formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: "tr_TR")))
-        return [item.sourceName, date].compactMap { $0 }.joined(separator: " · ")
+        return [item.paperInfo, item.sourceName, date].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+}
+
+/// Akışta görmek istenen kaynakların seçimi; seçim cihazda saklanır.
+private struct FeedSourcesSheet: View {
+    let sources: [String]
+    @Binding var excluded: Set<String>
+    @State private var draft: Set<String> = []
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Button(draft.isEmpty ? "Tümünü kaldır" : "Tümünü seç") {
+                        draft = draft.isEmpty ? Set(sources) : []
+                    }
+                }
+                ForEach(sources, id: \.self) { source in
+                    Toggle(source, isOn: Binding(
+                        get: { !draft.contains(source) },
+                        set: { if $0 { draft.remove(source) } else { draft.insert(source) } }
+                    ))
+                }
+            }
+            .navigationTitle("Kaynaklar")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Uygula") {
+                        // Hepsi kapatılırsa akış boş kalmasın: tümü gösterilir.
+                        excluded = draft.count >= sources.count ? [] : draft
+                        dismiss()
+                    }
+                    .fontWeight(.semibold)
+                }
+            }
+        }
+        .onAppear { draft = excluded }
+        .accessibilityIdentifier("feed_sources_sheet")
     }
 }
 

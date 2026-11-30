@@ -14,6 +14,12 @@ struct FeedQuery: Equatable {
     var city: String?
     var onlineOnly = false
     var search = ""
+    /// Akışta gösterilmeyecek kaynakların adları (boşsa tüm kaynaklar). Seçim cihazda saklanır.
+    var excludedSources: Set<String> = Set(UserDefaults.standard.stringArray(forKey: FeedQuery.excludedSourcesKey) ?? [])
+    /// Yalnızca cihaza indirilen yayınlar (çevrim dışı çalışır).
+    var downloadedOnly = false
+
+    static let excludedSourcesKey = "feed.excludedSources"
 
     /// Arama metni hariç filtreler (filtre değişikliğini aramadan ayırt etmek için).
     var withoutSearch: FeedQuery {
@@ -68,7 +74,13 @@ final class FeedAPI {
     /// Backend adresi tanımlı değilse akış kaynakların RSS akışlarından cihazda oluşturulur (Android ile aynı).
     var usesBackend: Bool { baseURL != nil }
 
-    func fetchFeed(query: FeedQuery, page: Int, size: Int = 20, forceRefresh: Bool = false) async throws -> FeedPage {
+    func fetchFeed(query: FeedQuery, page: Int, size: Int = 20, forceRefresh: Bool = false,
+                   sources: [FeedFilters.Source] = []) async throws -> FeedPage {
+        if query.downloadedOnly {
+            let search = query.search.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let papers = PaperStore.list().filter { search.isEmpty || $0.title.lowercased().contains(search) }
+            return FeedPage(content: papers, pageNumber: 1, totalPageCount: 1)
+        }
         guard baseURL != nil else {
             return try await RssFeedRepository.shared.search(query, page: page, size: size, forceRefresh: forceRefresh)
         }
@@ -79,6 +91,11 @@ final class FeedAPI {
         if let type = query.type { items.append(URLQueryItem(name: "type", value: type.rawValue)) }
         if let category = query.category { items.append(URLQueryItem(name: "category", value: category)) }
         if let language = query.language { items.append(URLQueryItem(name: "language", value: language)) }
+        if !query.excludedSources.isEmpty {
+            for source in sources where !query.excludedSources.contains(source.name) {
+                items.append(URLQueryItem(name: "sourceId", value: source.id))
+            }
+        }
         if let city = query.city { items.append(URLQueryItem(name: "city", value: city)) }
         if query.onlineOnly { items.append(URLQueryItem(name: "online", value: "true")) }
         let search = query.search.trimmingCharacters(in: .whitespacesAndNewlines)

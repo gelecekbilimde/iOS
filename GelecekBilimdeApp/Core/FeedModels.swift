@@ -60,6 +60,9 @@ struct FeedItem: Decodable, Identifiable, Hashable {
     /// Okuma sayfası: tüm yazarlar ve paragraflı tam metin (cihazdaki RSS kipinde)
     var authors: String? = nil
     var content: String? = nil
+    /// Yayın künyesi, ör. "2611.35552 · astro-ph.GA" ve yazarın notu ("18 pages, 7 figures")
+    var paperInfo: String? = nil
+    var comment: String? = nil
 }
 
 struct FeedPage: Decodable {
