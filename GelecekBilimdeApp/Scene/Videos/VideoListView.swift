@@ -50,7 +50,7 @@ enum YouTubeChannelFeed {
         private var items: [VideoListResponse.Item] = []
         private var inEntry = false
         private var text = ""
-        private var videoId = "", title = "", published = "", description = "", author = "", thumbnail = ""
+        private var videoId = "", title = "", published = "", summary = "", author = "", thumbnail = ""
 
         init(data: Data) { self.data = data }
 
@@ -66,7 +66,7 @@ enum YouTubeChannelFeed {
             text = ""
             if name == "entry" {
                 inEntry = true
-                videoId = ""; title = ""; published = ""; description = ""; author = ""; thumbnail = ""
+                videoId = ""; title = ""; published = ""; summary = ""; author = ""; thumbnail = ""
             } else if inEntry && name == "media:thumbnail" {
                 thumbnail = attributes["url"] ?? ""
             }
@@ -81,7 +81,7 @@ enum YouTubeChannelFeed {
             case "yt:videoId": videoId = value
             case "title": if title.isEmpty { title = value }
             case "published": published = value
-            case "media:description": description = value
+            case "media:description": summary = value
             case "name": author = value
             case "entry":
                 inEntry = false
@@ -90,7 +90,7 @@ enum YouTubeChannelFeed {
                     url: thumbnail.isEmpty ? "https://i.ytimg.com/vi/\(videoId)/hqdefault.jpg" : thumbnail,
                     width: 480, height: 360)
                 let snippet = VideoListResponse.Snippet(
-                    publishedAt: published, channelID: nil, title: title, description: description,
+                    publishedAt: published, channelID: nil, title: title, description: summary,
                     thumbnails: .init(thumbnailsDefault: thumb, medium: nil, high: thumb, standard: nil, maxres: nil),
                     channelTitle: author.isEmpty ? nil : author,
                     resourceID: .init(kind: "youtube#video", videoID: videoId),
