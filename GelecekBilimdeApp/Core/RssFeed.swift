@@ -227,6 +227,8 @@ struct RssEntry {
     var videoId: String?
     var categories: [String] = []
     var authors: [String] = []
+    /// content:encoded / Atom content (okuma sayfası için tam metin olabilir)
+    var content: String?
 }
 
 /// Bağımlılıksız, hataya dayanıklı RSS/Atom ayrıştırıcı.
@@ -306,8 +308,11 @@ final class RssParser: NSObject, XMLParserDelegate {
             if entry.title.isEmpty { entry.title = value }
         case "link" where parent == "item" || parent == "entry":
             if !value.isEmpty, entry.link.isEmpty { entry.link = value }
-        case "description", "summary", "content:encoded", "media:description", "content":
+        case "description", "summary", "media:description":
             if entry.summary?.isEmpty ?? true { entry.summary = value }
+            if entry.imageURL == nil { entry.imageURL = RssText.firstImage(value) }
+        case "content:encoded", "content":
+            if entry.content?.isEmpty ?? true { entry.content = value }
             if entry.imageURL == nil { entry.imageURL = RssText.firstImage(value) }
         case "pubdate", "published", "dc:date":
             dateText = value
@@ -351,6 +356,19 @@ enum RssText {
             }
         }
         return text.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    private static let blockEnds = try! NSRegularExpression(
+        pattern: "(</p>|<br\\s*/?>|</h[1-6]>|</li>|</blockquote>|</div>)", options: [.caseInsensitive])
+
+    /// HTML'i paragrafları koruyarak düz metne çevirir (okuma sayfası için).
+    static func paragraphs(_ html: String) -> String {
+        let marked = blockEnds.stringByReplacingMatches(in: html, range: NSRange(html.startIndex..., in: html), withTemplate: "\u{2029}")
+        // Ham satır sonları (ör. arXiv özetlerindeki) paragraf değildir; yalnız blok etiketleri bölünür.
+        return marked.components(separatedBy: "\u{2029}")
+            .map { clean($0) }
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n\n")
     }
 
     static func firstImage(_ html: String) -> String? {
@@ -474,7 +492,9 @@ actor RssFeedRepository {
 
     private static func toItem(_ source: RssSource, _ entry: RssEntry) -> FeedItem? {
         guard let url = URL(string: entry.link) else { return nil }
-        let summary = RssSources.cleanSummary(entry.summary.map { RssText.truncate(RssText.clean($0)) })
+        let summary = RssSources.cleanSummary((entry.summary ?? entry.content).map { RssText.truncate(RssText.clean($0)) })
+        let body = RssSources.cleanSummary(((entry.content?.isEmpty == false ? entry.content : nil) ?? entry.summary)
+            .map { RssText.truncate(RssText.paragraphs($0), max: 20_000) })
         let category = (source.categoryFromSource ? RssSources.arxivCategory(entry.categories.first) : nil)
             ?? RssCategory.categorize([entry.title, summary ?? "", entry.categories.joined(separator: " ")].joined(separator: " "),
                                       default: source.defaultCategory)
@@ -496,7 +516,9 @@ actor RssFeedRepository {
             eventCity: nil,
             online: nil,
             author: authorLine(entry.authors),
-            notice: RssSources.noticeLabel(entry.title)
+            notice: RssSources.noticeLabel(entry.title),
+            authors: entry.authors.isEmpty ? nil : Array(NSOrderedSet(array: entry.authors)).compactMap { $0 as? String }.joined(separator: ", "),
+            content: body
         )
     }
 

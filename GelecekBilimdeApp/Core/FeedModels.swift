@@ -57,6 +57,9 @@ struct FeedItem: Decodable, Identifiable, Hashable {
     var author: String? = nil
     /// Dergi duyurusuysa "Düzeltme" / "Geri çekme"
     var notice: String? = nil
+    /// Okuma sayfası: tüm yazarlar ve paragraflı tam metin (cihazdaki RSS kipinde)
+    var authors: String? = nil
+    var content: String? = nil
 }
 
 struct FeedPage: Decodable {

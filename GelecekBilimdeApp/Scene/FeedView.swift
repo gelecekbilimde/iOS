@@ -65,6 +65,7 @@ struct FeedView: View {
 
     @StateObject private var viewModel = FeedViewModel()
     @State private var selectedItem: FeedItem?
+    @State private var detailItem: FeedItem?
 
     var body: some View {
         Group {
@@ -93,8 +94,8 @@ struct FeedView: View {
                 ForEach(viewModel.items) { item in
                     FeedCard(item: item)
                         .contentShape(Rectangle())
-                        .onTapGesture { selectedItem = item }
-                        .accessibilityAction { selectedItem = item }
+                        .onTapGesture { open(item) }
+                        .accessibilityAction { open(item) }
                         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
@@ -126,6 +127,12 @@ struct FeedView: View {
                         }
                 }
             }
+            .navigationDestination(isPresented: Binding(
+                get: { detailItem != nil },
+                set: { if !$0 { detailItem = nil } }
+            )) {
+                if let item = detailItem { FeedDetailView(item: item) }
+            }
             .task {
                 await viewModel.loadFilters()
                 if viewModel.items.isEmpty { await viewModel.reload() }
@@ -138,6 +145,15 @@ struct FeedView: View {
                 // Arama temizlenince (iptal) tam listeye dön.
                 if search.isEmpty { Task { await viewModel.reload() } }
             }
+        }
+    }
+
+    /// Videolar ve etkinlikler doğrudan açılır; diğerleri önce uygulamanın okuma sayfasında.
+    private func open(_ item: FeedItem) {
+        if item.type == .video || item.type == .event {
+            selectedItem = item
+        } else {
+            detailItem = item
         }
     }
 
@@ -299,6 +315,111 @@ private struct FeedCard: View {
             : item.publishedAt.formatted(.relative(presentation: .named).locale(Locale(identifier: "tr_TR")))
         let author = withAuthor && item.author != item.sourceName ? item.author : nil
         return [author, item.sourceName, relative].compactMap { $0 }.joined(separator: " · ")
+    }
+}
+
+/// Akış öğesinin okuma sayfası: serif başlık, yazarlar, künye, kaynağın akışta paylaştığı metin
+/// (arXiv'de özetin tamamı, bazı dergilerde yazının tamamı) ve kaynağa giden düğmeler.
+private struct FeedDetailView: View {
+    let item: FeedItem
+    @State private var showsSource = false
+    @Environment(\.openURL) private var openURL
+
+    private var body_: String? { item.content ?? item.summary }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text([item.notice, item.categoryLabel, item.type.label].compactMap { $0 }.joined(separator: " · "))
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(item.notice == nil ? Color.accentColor : Color.orange)
+
+                Text(item.title)
+                    .font(.system(size: 28, weight: .bold, design: .serif))
+                    .textSelection(.enabled)
+                    .accessibilityIdentifier("feed_detail_title")
+
+                if let authors = item.authors ?? item.author, !authors.isEmpty {
+                    Text(authors)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+
+                Text(sourceLine)
+                    .font(.footnote.weight(.semibold))
+
+                Divider().padding(.vertical, 4)
+
+                if let imageUrl = item.imageUrl {
+                    RemoteImage(url: imageUrl) { image in
+                        image.resizable().aspectRatio(contentMode: .fit)
+                    } placeholder: {
+                        Color(.tertiarySystemFill).aspectRatio(16 / 9, contentMode: .fit)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .accessibilityHidden(true)
+                }
+
+                if let text = body_, !text.isEmpty {
+                    Text(text)
+                        .font(.system(.body, design: .serif))
+                        .lineSpacing(5)
+                        .textSelection(.enabled)
+                        .accessibilityIdentifier("feed_detail_body")
+                }
+
+                if (body_?.count ?? 0) < 1500 && item.type != .paper {
+                    Text("Bu, kaynağın akışında paylaştığı bölüm. Tamamı kaynağın sitesinde.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
+                HStack(spacing: 10) {
+                    ShareLink(item: item.url, subject: Text(item.title)) {
+                        Text("Paylaş").frame(maxWidth: .infinity)
+                    }
+                    Button { openURL(item.url) } label: {
+                        Text("Tarayıcıda aç").frame(maxWidth: .infinity)
+                    }
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .padding(.top, 8)
+
+                Button { showsSource = true } label: {
+                    Text("Kaynağında oku").fontWeight(.semibold).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .accessibilityIdentifier("feed_read_button")
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 32)
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                ShareLink(item: item.url, subject: Text(item.title)) { Image(systemName: "square.and.arrow.up") }
+                    .accessibilityLabel("Paylaş")
+            }
+        }
+        .sheet(isPresented: $showsSource) {
+            NavigationStack {
+                WebView(url: item.url)
+                    .navigationTitle(item.sourceName ?? "")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .navigationBarLeading) { Button("Kapat") { showsSource = false } }
+                    }
+            }
+        }
+        .accessibilityIdentifier("feed_detail")
+    }
+
+    private var sourceLine: String {
+        let date = item.publishedAt == .distantPast ? nil
+            : item.publishedAt.formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: "tr_TR")))
+        return [item.sourceName, date].compactMap { $0 }.joined(separator: " · ")
     }
 }
 

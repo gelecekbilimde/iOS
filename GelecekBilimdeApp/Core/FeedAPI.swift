@@ -89,7 +89,7 @@ final class FeedAPI {
 
     func fetchFilters() async throws -> FeedFilters {
         guard baseURL != nil else { return RssFeedRepository.filters() }
-        try await get("api/v1/feed/filters", queryItems: [])
+        return try await get("api/v1/feed/filters", queryItems: [])
     }
 
     private func get<T: Decodable>(_ path: String, queryItems: [URLQueryItem]) async throws -> T {

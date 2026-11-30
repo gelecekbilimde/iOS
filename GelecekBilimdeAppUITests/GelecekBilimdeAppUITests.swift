@@ -111,9 +111,28 @@ final class GelecekBilimdeAppUITests: XCTestCase {
             .prefix(10).map(\.label)
         XCTAssertFalse(summaries.contains { $0.contains("Published online:") }, "Özette dergi künyesi kaldı: \(summaries)")
         screenshot("Bilim Akışı")
+    }
+
+    func testFeedItemOpensInReader() {
+        launch()
+        openTab("Akış")
+        // Haberler okuma sayfasında açılır (videolar doğrudan).
+        let news = app.buttons["Haber"]
+        waitFor(news, "Haber filtresi yok")
+        news.tap()
+        let title = element("feed_title")
+        waitFor(title, timeout: 60, "Akış kartları yüklenmedi")
+        let text = title.label
         title.tap()
-        waitFor(app.buttons["Kapat"], "Akış öğesi açılmadı")
-        screenshot("Akış öğesi")
+        let detailTitle = element("feed_detail_title")
+        waitFor(detailTitle, "Okuma sayfası açılmadı")
+        XCTAssertEqual(detailTitle.label, text, "Okuma sayfasında başlık farklı")
+        let read = element("feed_read_button")
+        scrollTo(read)
+        waitFor(read, "Kaynağında oku düğmesi yok")
+        screenshot("Okuma sayfası")
+        read.tap()
+        waitFor(app.buttons["Kapat"], "Kaynak açılmadı")
         app.buttons["Kapat"].tap()
     }
 
