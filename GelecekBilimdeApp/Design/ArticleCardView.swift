@@ -16,66 +16,49 @@ struct ArticleCardView: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             RemoteImage(url: article.coverUrl) {
                 $0.scaledToFill()
             } placeholder: {
                 ZStack {
-                    Color.gray
-                    Image(systemName: "placeholdertext.fill")
+                    Color.secondary.opacity(0.15)
+                    Image(systemName: "photo").foregroundStyle(.secondary)
                 }
             }
-            .aspectRatio(CGSize(width: 16, height: 9), contentMode: .fill)
-            .frame(maxWidth: UIScreen.main.bounds.width - 32, maxHeight: 210)
-            .clipped()
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .frame(maxWidth: .infinity)
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .accessibilityHidden(true)
 
-            VStack(alignment: .leading) {
-                HStack {
-                    VStack(alignment: .leading) {
-                        if let authorName = article.authorName {
-                            HStack(spacing: 2) {
-                                Image(systemName: "person")
-                                Text(authorName)
-                                    .font(.caption2)
-                            }
-                        }
-                        if let date = article.date {
-                            Text("\(date.formatted())")
-                                .font(.caption)
-                        }
-                    }
-                    
-                Spacer()
-                    
-                    Button {
-                        Task { @MainActor in
-                            let isBookmarked = await BookmarkManager.shared.toggleBookmark(for: article)
-                            self.article.isBookmarked = isBookmarked
-                        }
-                    } label: {
-                        Image(systemName: article.isBookmarked ? "bookmark.fill": "bookmark")
-                            .font(.title)
-                        
-                            
-                                                                               
-                    }
-                  
-                    
-               
-                    
-                }
-                
-                Text( "\(article.title ?? "")")
-                    .font(.headline)
-                Text( "\(article.description ?? "")")
-                    .font(.caption)
+            Text(article.title ?? "")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.primary)
+                .lineLimit(3)
+
+            HStack(alignment: .center, spacing: 8) {
+                let meta = [article.authorName, article.date.map { PodcastFormat.date.string(from: $0) }]
+                    .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+                Text(meta)
+                    .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Spacer()
+                Button {
+                    Task { @MainActor in
+                        let isBookmarked = await BookmarkManager.shared.toggleBookmark(for: article)
+                        self.article.isBookmarked = isBookmarked
+                    }
+                } label: {
+                    Image(systemName: article.isBookmarked ? "bookmark.fill" : "bookmark")
+                        .font(.title3)
+                        .foregroundStyle(.tint)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(article.isBookmarked ? "Kaydedilenlerden çıkar" : "Kaydet")
             }
         }
         .buttonStyle(.plain)
-        .padding(.vertical, 8)
-        .frame(alignment: .center)
+        .padding(.vertical, 10)
     }
 }
 

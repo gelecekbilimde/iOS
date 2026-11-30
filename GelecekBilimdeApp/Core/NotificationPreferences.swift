@@ -18,12 +18,15 @@ final class NotificationPreferences: ObservableObject {
         static let newVideo = "youtube-yeni-video"
         static let liveStream = "youtube-canli-yayin"
         static let kickLiveStream = "kick-canli-yayin"
+        static let newArticle = "yeni-makale"
     }
 
     /// Bildirime tıklanınca açılmasına izin verilen adresler.
     private static let allowedURLPrefixes = [
         "https://www.youtube.com/",
-        "https://kick.com/"
+        "https://kick.com/",
+        "https://gelecekbilimde.net/",
+        "https://www.gelecekbilimde.net/"
     ]
 
     /// Bildirimdeki adres YouTube videosu ya da Kick yayınıysa açılacak URL'yi döner.
@@ -37,6 +40,7 @@ final class NotificationPreferences: ObservableObject {
         static let hasChosen = "notifications.hasChosen"
         static let newVideos = "notifications.newVideos"
         static let liveStreams = "notifications.liveStreams"
+        static let newArticles = "notifications.newArticles"
     }
 
     private let defaults: UserDefaults
@@ -53,25 +57,33 @@ final class NotificationPreferences: ObservableObject {
         didSet { preferenceChanged(liveStreams, key: Key.liveStreams) }
     }
 
-    var wantsAnyNotification: Bool { hasChosen && (newVideos || liveStreams) }
+    /// Sitemizde yeni yazı yayımlanınca. Sonradan eklendi: daha önce bildirim açmış olanlarda varsayılan açık.
+    @Published var newArticles: Bool {
+        didSet { preferenceChanged(newArticles, key: Key.newArticles) }
+    }
+
+    var wantsAnyNotification: Bool { hasChosen && (newVideos || liveStreams || newArticles) }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         self.hasChosen = defaults.bool(forKey: Key.hasChosen)
         self.newVideos = defaults.object(forKey: Key.newVideos) as? Bool ?? true
         self.liveStreams = defaults.object(forKey: Key.liveStreams) as? Bool ?? true
+        let hadAny = (defaults.object(forKey: Key.newVideos) as? Bool ?? true) || (defaults.object(forKey: Key.liveStreams) as? Bool ?? true)
+        self.newArticles = defaults.object(forKey: Key.newArticles) as? Bool ?? (!defaults.bool(forKey: Key.hasChosen) || hadAny)
     }
 
     /// İlk açılış ekranındaki seçimi kaydeder. En az bir seçenek açıksa
     /// bildirim izni bu noktada (bağlamıyla birlikte) istenir.
     @MainActor
-    func completeOnboarding(newVideos: Bool, liveStreams: Bool) async {
+    func completeOnboarding(newVideos: Bool, liveStreams: Bool, newArticles: Bool = true) async {
         // Önce değerler (hasChosen false iken didSet abonelik/izin tetiklemez), sonra seçim kaydı.
         self.newVideos = newVideos
         self.liveStreams = liveStreams
+        self.newArticles = newArticles
         hasChosen = true
         defaults.set(true, forKey: Key.hasChosen)
-        if newVideos || liveStreams {
+        if newVideos || liveStreams || newArticles {
             await requestAuthorizationAndRegister()
         }
         syncTopics()
@@ -86,6 +98,7 @@ final class NotificationPreferences: ObservableObject {
         // daha önce seçim yapmış kullanıcılar da Kick bildirimlerini otomatik alır.
         setSubscription(Topic.liveStream, enabled: liveStreams)
         setSubscription(Topic.kickLiveStream, enabled: liveStreams)
+        setSubscription(Topic.newArticle, enabled: newArticles)
     }
 
     @MainActor

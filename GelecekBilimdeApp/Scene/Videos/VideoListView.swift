@@ -8,81 +8,94 @@
 import SwiftUI
 
 final class VideoListService: ObservableObject {
-    
+
     @Published var items: [VideoListResponse.Item] = []
-    
+    @Published var failed = false
+
     @MainActor
     func fetchData() async {
-        
         let request = VideoListRequest()
-        
         do {
             let data: VideoListResponse = try await BaseAPI.shared.execute(request: try request.urlRequest())
             self.items = data.items ?? []
+            failed = false
         } catch {
-            return
+            failed = items.isEmpty
         }
     }
 }
 
 struct VideoListView: View {
-    
+
     @StateObject var service = VideoListService()
-    @Environment(\.openURL) var openURL
-    
+
     var body: some View {
-        NavigationStack {
-            StyledList {
-                ForEach(service.items, id: \.id) { item in
-                    Button {
-                        if let videoId = item.snippet?.resourceID?.videoID,
-                           let videoUrl = URL(string: "https://www.youtube.com/watch?v=\(videoId)") {
-                            openURL(videoUrl)
-                        }
+        StyledList {
+            ForEach(service.items, id: \.id) { item in
+                if let snippet = item.snippet, let videoId = snippet.resourceID?.videoID {
+                    NavigationLink {
+                        VideoDetailView(videoId: videoId, snippet: snippet)
                     } label: {
-                        VStack(alignment: .leading, spacing: 8) {
-                            if let snippet = item.snippet,
-                               let thumbnails = snippet.thumbnails,
-                               let url = thumbnails.maxres?.url { // maxres thumbnail'ı kullan
-                                
-                                ZStack(alignment: .topTrailing) {
-                                    RemoteImage(url: URL(string: url)) {
-                                        $0.scaledToFill()
-                                    } placeholder: {
-                                        Color.gray.opacity(0.5)
-                                    }
-                                    .frame(height: 240)
-                                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                                    
-                                    Image(.icons8PlayButton)
-                                        .renderingMode(.template)
-                                        .resizable()
-                                        .frame(width: 24, height: 24)
-                                        .foregroundStyle(Color.red)
-                                        .padding([.trailing, .top], 16)
-                                }
-                            }
-                            
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(item.snippet?.title ?? "")
-                                    .font(.headline)
-                                Text(item.snippet?.description ?? "")
-                                    .font(.caption)
-                                    .lineLimit(2)
-                            }
-                            .padding(.bottom, 16)
-                        }
+                        VideoCard(snippet: snippet)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("video_row")
                 }
             }
-            .navigationTitle("Youtube Videoları")
-            .task { await service.fetchData() }
+            if service.failed {
+                VStack(spacing: 12) {
+                    Image(systemName: "play.slash").font(.largeTitle).foregroundStyle(.secondary)
+                    Text("Videolar yüklenemedi.").foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 48)
+            }
         }
+        .navigationTitle("Videolar")
+        .refreshable { await service.fetchData() }
+        .task { if service.items.isEmpty { await service.fetchData() } }
+        .accessibilityIdentifier("videos_screen")
     }
 }
 
-#Preview {
-    VideoListView()
+private struct VideoCard: View {
+    let snippet: VideoListResponse.Snippet
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ZStack {
+                RemoteImage(url: (snippet.thumbnails?.maxres ?? snippet.thumbnails?.high)?.url.flatMap(URL.init(string:))) {
+                    $0.scaledToFill()
+                } placeholder: {
+                    Color.secondary.opacity(0.15)
+                }
+                .frame(maxWidth: .infinity)
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+
+                Image(systemName: "play.fill")
+                    .font(.title2)
+                    .foregroundStyle(.white)
+                    .padding(18)
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .accessibilityHidden(true)
+
+            Text(snippet.title ?? "")
+                .font(.headline)
+                .lineLimit(2)
+            if let date = VideoDate.parse(snippet.publishedAt) {
+                Text(PodcastFormat.date.string(from: date)).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+    }
 }
 
-
+enum VideoDate {
+    static func parse(_ value: String?) -> Date? {
+        guard let value else { return nil }
+        return ISO8601DateFormatter().date(from: value)
+    }
+}

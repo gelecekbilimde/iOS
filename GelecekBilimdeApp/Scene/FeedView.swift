@@ -67,7 +67,7 @@ struct FeedView: View {
     @State private var selectedItem: FeedItem?
 
     var body: some View {
-        NavigationStack {
+        Group {
             List {
                 Section {
                     typeChips

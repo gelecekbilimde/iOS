@@ -19,32 +19,32 @@ struct GelecekBilimdeAppApp: SwiftUI.App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var notificationPreferences = NotificationPreferences.shared
 
+    @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .system
+
     var body: some Scene {
         WindowGroup {
+            // Apple'ın kendi bileşenleri: iOS 26'da sekme ve araç çubukları otomatik olarak Liquid Glass olur.
             TabView {
-                HomeView()
-                    .tabItem { Label("Ana Sayfa", systemImage: "house") }
+                TabRoot { HomeView() }
+                    .tabItem { Label("Makaleler", systemImage: "newspaper") }
+                    .accessibilityIdentifier("tab_articles")
 
-                FeedView()
+                TabRoot { FeedView() }
                     .tabItem { Label("Akış", systemImage: "sparkles.rectangle.stack") }
 
-                VideoListView()
-                    .tabItem {
-                        Label {
-                            Text("Videolar")
-                        } icon: {
-                            Image("icons8-play-button").renderingMode(.template)
-                        }
-                    }
+                TabRoot { VideoListView() }
+                    .tabItem { Label("Videolar", systemImage: "play.rectangle") }
 
-                BookmarkView()
+                TabRoot { PodcastView() }
+                    .tabItem { Label("Podcast", systemImage: "headphones") }
+
+                TabRoot { BookmarkView() }
                     .tabItem { Label("Kaydedilenler", systemImage: "bookmark") }
-
-                AboutTabView()
-                    .tabItem { Label("Hakkında", systemImage: "person") }
             }
+            .preferredColorScheme(theme.colorScheme)
             .sheet(isPresented: .constant(!notificationPreferences.hasChosen)) {
                 NotificationOnboardingView(preferences: notificationPreferences)
+                    .interactiveDismissDisabled()
             }
         }
     }
