@@ -18,6 +18,7 @@ struct GelecekBilimdeAppApp: SwiftUI.App {
     @StateObject private var notificationPreferences = NotificationPreferences.shared
 
     @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .system
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         UITestSupport.prepare()
@@ -44,6 +45,10 @@ struct GelecekBilimdeAppApp: SwiftUI.App {
                     .tabItem { Label("Kaydedilenler", systemImage: "bookmark") }
             }
             .preferredColorScheme(theme.colorScheme)
+            // Otomatik yedek: arka plan yenileme çalışmasa da uygulama açıldığında günde bir kez yazılır.
+            .onChange(of: scenePhase) { phase in
+                if phase == .active { AutoBackup.runIfDue() }
+            }
             .sheet(isPresented: .constant(!notificationPreferences.hasChosen)) {
                 NotificationOnboardingView(preferences: notificationPreferences)
                     .interactiveDismissDisabled()

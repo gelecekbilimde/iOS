@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
@@ -27,6 +28,9 @@ struct SettingsView: View {
     @State private var pendingRestore: Data?
     @State private var message: String?
     @State private var showsCrashLog = false
+    @State private var autoBackup = AutoBackup.isEnabled()
+    @State private var pickingBackupFolder = false
+    @State private var autoBackupStatus = SettingsView.currentAutoBackupStatus()
 
     private var sourceNames: [String] { RssSources.current().map(\.name) }
     private var paperSourceNames: [String] { ArxivFields.paperSources().map(\.name) }
@@ -163,6 +167,39 @@ struct SettingsView: View {
                                    summary: "Yedek dosyasını seç. Ayarlar ve model yedektekiyle değişir; Kaydedilenler birleştirilir.")
                     }
                     .accessibilityIdentifier("setting_restore")
+                    Toggle(isOn: Binding(get: { autoBackup }, set: { enabled in
+                        if enabled {
+                            pickingBackupFolder = true
+                        } else {
+                            AutoBackup.disable()
+                            autoBackup = false
+                        }
+                    })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Label("Otomatik yedekle", systemImage: "clock.arrow.circlepath")
+                            Text(autoBackup ? autoBackupStatus : "Seçtiğin klasöre (ör. iCloud Drive) her gün yedek yazılır; uygulama silinse de kalır.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .accessibilityIdentifier("setting_auto_backup")
+                    // Geri yükle'nin fileImporter'ı ile çakışmasın diye klasör seçici bu satıra bağlı.
+                    .fileImporter(isPresented: $pickingBackupFolder, allowedContentTypes: [.folder]) { result in
+                        guard case .success(let folder) = result else { return }
+                        autoBackup = true
+                        if !AutoBackup.enable(folder: folder) { message = "Bu klasöre yedek yazılamadı. Başka bir klasör seç." }
+                        autoBackupStatus = Self.currentAutoBackupStatus()
+                        autoBackup = AutoBackup.isEnabled()
+                    }
+                    if autoBackup {
+                        Button {
+                            message = AutoBackup.runNow() ? "Yedek yazıldı." : "Yedek yazılamadı. Klasörü yeniden seç."
+                            autoBackupStatus = Self.currentAutoBackupStatus()
+                        } label: {
+                            SettingRow(title: "Şimdi yedekle", systemImage: "arrow.clockwise",
+                                       summary: "Otomatik yedeği hemen \(AutoBackup.fileName) dosyasına yazar.")
+                        }
+                        .accessibilityIdentifier("setting_auto_backup_now")
+                    }
                 } header: {
                     Text("Yedekle ve geri yükle")
                 }
@@ -221,6 +258,10 @@ struct SettingsView: View {
             }
         }
         .accessibilityIdentifier("settings_screen")
+    }
+
+    private static func currentAutoBackupStatus() -> String {
+        AutoBackup.status(folderName: AutoBackup.folderName(), last: AutoBackup.lastBackup(), failed: AutoBackup.lastFailed())
     }
 
     private func restore() {

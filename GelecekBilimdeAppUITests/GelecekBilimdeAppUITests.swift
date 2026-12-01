@@ -296,6 +296,21 @@ final class GelecekBilimdeAppUITests: XCTestCase {
         waitFor(app.tabBars.buttons["Makaleler"], "Ayarlar kapanmadı")
     }
 
+    func testAutoBackupSetting() {
+        // Otomatik yedekle (Android 3.4.0 ile aynı): başta kapalı; klasör seçilmeden "Şimdi yedekle" görünmez.
+        launch()
+        let gear = element("settings_button")
+        waitFor(gear, "Ayarlar (dişli) düğmesi yok")
+        gear.tap()
+        waitFor(app.navigationBars["Ayarlar"], "Ayarlar açılmadı")
+        let autoBackup = element("setting_auto_backup")
+        scrollTo(autoBackup)
+        waitFor(autoBackup, "Otomatik yedekle ayarı yok")
+        XCTAssertEqual(autoBackup.value as? String, "0", "Otomatik yedekle başta açık")
+        XCTAssertFalse(element("setting_auto_backup_now").exists, "Klasör seçilmeden Şimdi yedekle görünüyor")
+        screenshot("Otomatik yedekle")
+    }
+
     func testAboutHasNoSettingsRows() {
         launch()
         element("about_button").tap()
