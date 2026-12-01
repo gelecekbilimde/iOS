@@ -27,16 +27,18 @@ enum NewPapers {
             guard let task = task as? BGAppRefreshTask else { return }
             schedule()
             let work = Task {
+                // Aynı arka plan yenileme otomatik yedeği de yazar (Ayarlar > Otomatik yedekle).
+                let backedUp = await MainActor.run { AutoBackup.runIfDue() }
                 let ok = await check()
-                task.setTaskCompleted(success: ok)
+                task.setTaskCompleted(success: ok && backedUp)
             }
             task.expirationHandler = { work.cancel() }
         }
     }
 
-    /// Bildirim açıksa bir sonraki denetimi ister; kapalıysa bekleyeni iptal eder.
+    /// Bildirim ya da otomatik yedek açıksa bir sonraki arka plan yenilemeyi ister; ikisi de kapalıysa iptal eder.
     static func schedule() {
-        guard ArxivFields.notify() else {
+        guard ArxivFields.notify() || AutoBackup.isEnabled() else {
             BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: taskIdentifier)
             return
         }

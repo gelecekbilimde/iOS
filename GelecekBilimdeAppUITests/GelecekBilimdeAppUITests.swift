@@ -296,6 +296,43 @@ final class GelecekBilimdeAppUITests: XCTestCase {
         waitFor(app.tabBars.buttons["Makaleler"], "Ayarlar kapanmadı")
     }
 
+    func testAutoBackupSetting() {
+        // Otomatik yedekle (Android 3.4.0 ile aynı): başta kapalı; klasör seçilmeden "Şimdi yedekle" görünmez.
+        launch()
+        let gear = element("settings_button")
+        waitFor(gear, "Ayarlar (dişli) düğmesi yok")
+        gear.tap()
+        waitFor(app.navigationBars["Ayarlar"], "Ayarlar açılmadı")
+        let autoBackup = element("setting_auto_backup")
+        scrollTo(autoBackup)
+        waitFor(autoBackup, "Otomatik yedekle ayarı yok")
+        XCTAssertEqual(autoBackup.value as? String, "0", "Otomatik yedekle başta açık")
+        XCTAssertFalse(element("setting_auto_backup_now").exists, "Klasör seçilmeden Şimdi yedekle görünüyor")
+        screenshot("Otomatik yedekle")
+
+        // Açınca klasör seçicisi açılır; vazgeçilirse kapalı kalır.
+        autoBackup.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        let cancel = app.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "Vazgeç", "İptal"])).firstMatch
+        if !cancel.waitForExistence(timeout: 15) {
+            screenshot("Klasör seçicisi yok")
+            let buttons = app.buttons.allElementsBoundByIndex.prefix(40).map { "\($0.identifier)|\($0.label)" }
+            XCTFail("Klasör seçicisi açılmadı. Düğmeler: \(buttons.joined(separator: ", ")) | sayfa: \(app.sheets.count) \(app.navigationBars.allElementsBoundByIndex.map(\.identifier))")
+            return
+        }
+        screenshot("Yedek klasörü seçicisi")
+        cancel.tap()
+        waitFor(app.navigationBars["Ayarlar"], "Klasör seçicisi kapanmadı")
+        XCTAssertEqual(element("setting_auto_backup").value as? String, "0", "Klasör seçilmeden otomatik yedek açıldı")
+
+        // Geri yükle'nin dosya seçicisi de hâlâ açılmalı (iki dosya seçici aynı ekranda).
+        let restore = element("setting_restore")
+        scrollTo(restore)
+        restore.tap()
+        waitFor(cancel, "Geri yükle dosya seçicisi açılmadı")
+        cancel.tap()
+        waitFor(app.navigationBars["Ayarlar"], "Dosya seçicisi kapanmadı")
+    }
+
     func testAboutHasNoSettingsRows() {
         launch()
         element("about_button").tap()
