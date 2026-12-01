@@ -4,14 +4,14 @@ name: AltStore
 # AltStore kaynağını (altstore-source dalındaki source.json) günceller. AltStore uygulamayı
 # kullanıcının kendi Apple Kimliğiyle imzalar; bu yüzden imza gerekmez.
 # Elle çalıştırılınca yalnızca IPA'yı artifact olarak yükler.
-# Deneme: ios-v3 dalına her push'ta deneme IPA'sı altstore-builds dalına konur ve kaynak ona yönlenir
+# Deneme: main dalına her push'ta deneme IPA'sı altstore-builds dalına konur ve kaynak ona yönlenir
 # (etiket ya da sürüm oluşturulmaz). Sürüm numarası iş akışı çalıştırma numarasıdır; AltStore güncellemeyi görür.
 
 on:
   release:
     types: [published]
   push:
-    branches: [ios-v3]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
