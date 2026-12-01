@@ -26,3 +26,94 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
             build | tail -n 200
+
+      # AltStore derlemesi (YouTube ses kipi, ALTSTORE koşulu) de derlenebilmeli.
+      - name: Build AltStore variant (iOS Simulator)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project GelecekBilimdeApp.xcodeproj \
+            -scheme GelecekBilimdeApp \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) ALTSTORE' \
+            build | tail -n 200
+
+  ui-tests:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Uçtan uca arayüz testleri (GelecekBilimdeAppUITests) simülatörde, gerçek içerikle.
+      # Test hata verirse test gevşetilmez, uygulamadaki hata düzeltilir.
+      # YouTube API anahtarı repo sırrı olarak tanımlıysa (Settings → Secrets → Actions → YOUTUBE_API_KEY)
+      # testler videoların tamamını API'den yükler; tanımlı değilse uygulama kanalın herkese açık akışını kullanır.
+      - name: Secrets config
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          if [ -n "$YOUTUBE_API_KEY" ]; then
+            printf 'YOUTUBE_API_KEY = %s\n' "$YOUTUBE_API_KEY" > GelecekBilimdeApp/secrets.xcconfig
+            echo "YouTube API anahtarı kullanılıyor."
+          else
+            echo "YOUTUBE_API_KEY tanımlı değil; herkese açık akış kullanılacak."
+          fi
+
+      - name: Pick simulator
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          ios=[(k,v) for k,v in d.items() if "iOS" in k]
+          ios.sort(key=lambda kv:[int(x) for x in kv[0].split("iOS-")[-1].split("-")])
+          for k,v in reversed(ios):
+              for dev in v:
+                  if dev["name"].startswith("iPhone") and "Pro" in dev["name"] and "Max" not in dev["name"]:
+                      print(dev["udid"]); sys.exit()
+          for k,v in reversed(ios):
+              for dev in v:
+                  if dev["name"].startswith("iPhone"):
+                      print(dev["udid"]); sys.exit()
+          ')
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl list devices | grep "$UDID"
+
+      - name: UI tests (iOS Simulator)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project GelecekBilimdeApp.xcodeproj \
+            -scheme GelecekBilimdeApp \
+            -configuration Debug \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            test 2>&1 | grep -E "Test Case|error:|failed|passed|\*\* TEST" | tail -n 200
+
+      # Ekran görüntüleri Mac olmadan da açılabilsin diye PNG olarak ayrıca yüklenir.
+      - name: Export screenshots
+        if: always()
+        run: |
+          mkdir -p screenshots
+          xcrun xcresulttool export attachments --path TestResults.xcresult --output-path screenshots || true
+          ls screenshots | head -50
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-screenshots
+          path: screenshots
+          if-no-files-found: ignore
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-results
+          path: TestResults.xcresult
+          if-no-files-found: ignore

@@ -5,7 +5,7 @@
   <a href="#altstore"><img alt="AltStore'dan edinin" src="altstore/badge.svg" width="180" height="56" align="middle"></a>
 </p>
 
-<p align="center"><small>AltStore sürümünde App Store kurallarının izin vermediği YouTube ses kipi de var. Kaynak adresi: <code>https://raw.githubusercontent.com/gelecekbilimde/ios/altstore-source/source.json</code></small></p>
+<p align="center"><small>AltStore sürümünde App Store kurallarının izin vermediği YouTube ses kipi de var. Kaynak adresi: <code>https://raw.githubusercontent.com/gelecekbilimde/iOS/altstore-source/source.json</code></small></p>
 
 Gelecek Bilimde'nin iOS uygulaması (SwiftUI, iOS 16+). Makaleleri gelecekbilimde.net'in WordPress API'sinden, videoları YouTube Data API'den çeker; bildirimler Firebase Cloud Messaging ile gelir.
 
@@ -39,7 +39,7 @@ Kurulum (AltStore Classic, ücretsiz Apple Kimliği yeterli):
 2. AltStore → **Browse** → **Sources** → **+** ile şu kaynağı ekleyin:
 
    ```
-   https://raw.githubusercontent.com/gelecekbilimde/ios/altstore-source/source.json
+   https://raw.githubusercontent.com/gelecekbilimde/iOS/altstore-source/source.json
    ```
 
 3. Gelecek Bilimde'yi kaynaktan kurun. Ücretsiz Apple Kimliğiyle uygulama 7 günde bir yenilenmelidir; AltServer aynı ağdayken AltStore bunu kendisi yapar.

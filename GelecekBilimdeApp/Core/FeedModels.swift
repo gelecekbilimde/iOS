@@ -53,6 +53,20 @@ struct FeedItem: Decodable, Identifiable, Hashable {
     let eventEndAt: Date?
     let eventCity: String?
     let online: Bool?
+    /// Yazar(lar), ör. "Mattolini vd." (cihazdaki RSS kipinde; backend göndermezse boş)
+    var author: String? = nil
+    /// Dergi duyurusuysa "Düzeltme" / "Geri çekme"
+    var notice: String? = nil
+    /// Okuma sayfası: tüm yazarlar ve paragraflı tam metin (cihazdaki RSS kipinde)
+    var authors: String? = nil
+    var content: String? = nil
+    /// Yayın künyesi, ör. "2611.35552 · astro-ph.GA" ve yazarın notu ("18 pages, 7 figures")
+    var paperInfo: String? = nil
+    var comment: String? = nil
+    /// Kaynağın etiketleri (arXiv'de alan kodları: "astro-ph.GA")
+    var tags: [String]? = nil
+    /// Sana göre: eşleşen ilgi kelimeleri ("eşleşen: galaxy, jwst")
+    var reason: String? = nil
 }
 
 struct FeedPage: Decodable {

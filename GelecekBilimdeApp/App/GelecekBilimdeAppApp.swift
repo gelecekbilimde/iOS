@@ -8,8 +8,6 @@
 import SwiftUI
 import Firebase
 import UserNotifications
-import FirebaseAnalytics
-import FirebaseInAppMessaging
 import FirebaseMessaging
 
 
@@ -19,34 +17,59 @@ struct GelecekBilimdeAppApp: SwiftUI.App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var notificationPreferences = NotificationPreferences.shared
 
+    @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .system
+
+    init() {
+        UITestSupport.prepare()
+    }
+
     var body: some Scene {
         WindowGroup {
+            // Apple'ın kendi bileşenleri: iOS 26'da sekme ve araç çubukları otomatik olarak Liquid Glass olur.
             TabView {
-                HomeView()
-                    .tabItem { Label("Ana Sayfa", systemImage: "house") }
+                TabRoot { HomeView() }
+                    .tabItem { Label("Makaleler", systemImage: "newspaper") }
+                    .accessibilityIdentifier("tab_articles")
 
-                FeedView()
+                TabRoot { FeedView() }
                     .tabItem { Label("Akış", systemImage: "sparkles.rectangle.stack") }
 
-                VideoListView()
-                    .tabItem {
-                        Label {
-                            Text("Videolar")
-                        } icon: {
-                            Image("icons8-play-button").renderingMode(.template)
-                        }
-                    }
+                TabRoot { VideoListView() }
+                    .tabItem { Label("Videolar", systemImage: "play.rectangle") }
 
-                BookmarkView()
+                TabRoot { PodcastView() }
+                    .tabItem { Label("Podcast", systemImage: "headphones") }
+
+                TabRoot { BookmarkView() }
                     .tabItem { Label("Kaydedilenler", systemImage: "bookmark") }
-
-                AboutTabView()
-                    .tabItem { Label("Hakkında", systemImage: "person") }
             }
+            .preferredColorScheme(theme.colorScheme)
             .sheet(isPresented: .constant(!notificationPreferences.hasChosen)) {
                 NotificationOnboardingView(preferences: notificationPreferences)
+                    .interactiveDismissDisabled()
             }
         }
+    }
+}
+
+/// Arayüz testleri (GelecekBilimdeAppUITests) için açılış argümanları. Yalnızca DEBUG derlemesinde çalışır.
+/// `-ui-testing`: her test temiz cihaz durumuyla başlar. `-skip-onboarding`: ilk açılış ekranı bildirimler kapalı
+/// seçilmiş sayılır (izin penceresi çıkmaz).
+enum UITestSupport {
+    static func prepare() {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        guard args.contains("-ui-testing"), let domain = Bundle.main.bundleIdentifier else { return }
+        let defaults = UserDefaults.standard
+        defaults.removePersistentDomain(forName: domain)
+        InterestModel.shared.reset()
+        if args.contains("-skip-onboarding") {
+            defaults.set(false, forKey: "notifications.newVideos")
+            defaults.set(false, forKey: "notifications.liveStreams")
+            defaults.set(false, forKey: "notifications.newArticles")
+            defaults.set(true, forKey: "notifications.hasChosen")
+        }
+        #endif
     }
 }
 
@@ -58,7 +81,6 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         // Firebase'i yapılandır
         FirebaseApp.configure()
         FirebaseConfiguration.shared.setLoggerLevel(.min)
-        Analytics.setAnalyticsCollectionEnabled(true)
 
         Messaging.messaging().delegate = self
         UNUserNotificationCenter.current().delegate = self
@@ -68,6 +90,9 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         if NotificationPreferences.shared.wantsAnyNotification {
             application.registerForRemoteNotifications()
         }
+        // Yeni bilimsel yayın denetimi (arka plan yenileme); açılıştan önce kaydedilmeli.
+        NewPapers.register()
+        NewPapers.schedule()
         return true
     }
 
@@ -126,7 +151,10 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
 
         // YouTube/Kick bildirimine tıklanınca videoyu ya da canlı yayını aç
         // (ilgili uygulama yüklüyse orada açılır).
-        if let url = NotificationPreferences.openableURL(from: userInfo["url"]) {
+        // Yeni bilimsel yayın bildirimi (cihazda üretilir): yayını aç.
+        if let string = userInfo[NewPapers.paperURLKey] as? String, string.hasPrefix("https://"), let url = URL(string: string) {
+            DispatchQueue.main.async { UIApplication.shared.open(url) }
+        } else if let url = NotificationPreferences.openableURL(from: userInfo["url"]) {
             DispatchQueue.main.async {
                 UIApplication.shared.open(url)
             }

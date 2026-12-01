@@ -16,7 +16,7 @@ struct HomeView: View {
   
     var body: some View {
        
-        NavigationStack {
+        Group {
             ScrollViewReader { scroll in
                 StyledList {
                     Section {
@@ -31,6 +31,8 @@ struct HomeView: View {
                                                 .frame(width: 0)
                                         })
                                     )
+                                    .accessibilityElement(children: .contain)
+                                    .accessibilityIdentifier("article_row")
                                     .onAppear { service.cursor = service.articles[index].id }
                                     .if(service.isLoading) { $0.redacted(reason: .placeholder)}
                             }
@@ -84,18 +86,13 @@ struct HomeView: View {
                 })
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Image(.gelecekBilimdeLogo)
-                        .resizable()
-                        .frame(width: 48, height: 48)
-                }
-                
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showDatePicker = true
                     } label: {
                         Image(systemName: "calendar")
                     }
+                    .accessibilityLabel("Tarihe göre")
                 }
             }
             .sheet(isPresented: $showDatePicker, content: {
@@ -103,8 +100,8 @@ struct HomeView: View {
                 MonthYearPickerSheet(date: $service.selectedDate, title: "Tarih secin")
             })
             .animation(.easeInOut, value: service.articles)
-            .navigationTitle("Ana sayfa")
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("Makaleler")
+            .navigationBarTitleDisplayMode(.large)
             .task {
                 await service.fetchInitialData()
             }

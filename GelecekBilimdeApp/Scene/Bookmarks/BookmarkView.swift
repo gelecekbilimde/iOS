@@ -33,7 +33,7 @@ struct BookmarkView: View {
     }
     
     var body: some View {
-        NavigationStack {
+        Group {
             StyledList {
                 if items.isEmpty {
                     if #available(iOS 17.0, *) {

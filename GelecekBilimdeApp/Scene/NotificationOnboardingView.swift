@@ -12,6 +12,7 @@ struct NotificationOnboardingView: View {
 
     @State private var newVideos = true
     @State private var liveStreams = true
+    @State private var newArticles = true
     @State private var isSaving = false
 
     var body: some View {
@@ -27,11 +28,12 @@ struct NotificationOnboardingView: View {
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
 
-            Text("Gelecek Bilimde YouTube kanalında yeni video olduğunda ya da Kick veya YouTube'da canlı yayına başladığımızda sana haber verelim mi? Tercihini istediğin zaman Hakkında sekmesinden değiştirebilirsin.")
+            Text("Sitemizde yeni yazı, YouTube kanalımızda yeni video yayımlandığında ya da Kick veya YouTube'da canlı yayına başladığımızda sana haber verelim mi? Tercihini istediğin zaman Hakkında sayfasından değiştirebilirsin.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
 
             VStack(spacing: 12) {
+                Toggle("Sitemizde yeni yazılar", isOn: $newArticles)
                 Toggle("Yeni YouTube videoları", isOn: $newVideos)
                 Divider()
                 Toggle("Canlı yayınlar (Kick ve YouTube)", isOn: $liveStreams)
@@ -66,7 +68,7 @@ struct NotificationOnboardingView: View {
     private func save(newVideos: Bool, liveStreams: Bool) {
         isSaving = true
         Task {
-            await preferences.completeOnboarding(newVideos: newVideos, liveStreams: liveStreams)
+            await preferences.completeOnboarding(newVideos: newVideos, liveStreams: liveStreams, newArticles: newArticles)
             isSaving = false
         }
     }
