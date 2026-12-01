@@ -198,18 +198,18 @@ struct FeedView: View {
                     viewModel.query.forYou = false
                     viewModel.query.type = nil
                 }
+                // Cihaza indirilen yayınlar (çevrim dışı da açılır).
+                chip(title: "İndirilenler", isSelected: viewModel.query.downloadedOnly) {
+                    viewModel.query.type = nil
+                    viewModel.query.forYou = false
+                    viewModel.query.downloadedOnly = true
+                }
                 ForEach(FeedItemType.allCases) { type in
                     chip(title: type.label, isSelected: viewModel.query.type == type && !viewModel.query.downloadedOnly && !viewModel.query.forYou) {
                         viewModel.query.downloadedOnly = false
                         viewModel.query.forYou = false
                         viewModel.query.type = type
                     }
-                }
-                // Cihaza indirilen yayınlar (çevrim dışı da açılır).
-                chip(title: "İndirilenler", isSelected: viewModel.query.downloadedOnly) {
-                    viewModel.query.type = nil
-                    viewModel.query.forYou = false
-                    viewModel.query.downloadedOnly = true
                 }
                 // Sana göre: cihazdaki ilgi modeline göre sıralı.
                 chip(title: "Sana göre", isSelected: viewModel.query.forYou) {
