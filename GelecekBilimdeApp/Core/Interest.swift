@@ -70,7 +70,10 @@ struct InterestEngine: Codable {
     func reasons(_ text: String, limit: Int = 2) -> [String] {
         var seenTokens = Set<String>()
         return Self.tokenize(text).filter { seenTokens.insert($0).inserted }
-            .compactMap { token in weights[token].flatMap { $0 >= Self.minReasonWeight ? (token, $0) : nil } }
+            .compactMap { token -> (String, Float)? in
+                guard let weight = weights[token], weight >= Self.minReasonWeight else { return nil }
+                return (token, weight)
+            }
             .sorted { $0.1 > $1.1 }
             .prefix(limit)
             .map(\.0)
