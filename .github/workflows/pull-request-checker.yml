@@ -27,6 +27,19 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build | tail -n 200
 
+      # AltStore derlemesi (YouTube ses kipi, ALTSTORE koşulu) de derlenebilmeli.
+      - name: Build AltStore variant (iOS Simulator)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project GelecekBilimdeApp.xcodeproj \
+            -scheme GelecekBilimdeApp \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) ALTSTORE' \
+            build | tail -n 200
+
   ui-tests:
     runs-on: macos-latest
     timeout-minutes: 45

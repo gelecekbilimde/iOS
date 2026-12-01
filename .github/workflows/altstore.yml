@@ -1,0 +1,92 @@
+name: AltStore
+
+# Her GitHub sürümünde (release) AltStore Classic için imzasız IPA derler, sürüme ekler ve
+# AltStore kaynağını (altstore-source dalındaki source.json) günceller. AltStore uygulamayı
+# kullanıcının kendi Apple Kimliğiyle imzalar; bu yüzden imza gerekmez.
+# Elle çalıştırılınca yalnızca IPA'yı artifact olarak yükler.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Secrets config
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          if [ -n "$YOUTUBE_API_KEY" ]; then
+            printf 'YOUTUBE_API_KEY = %s\n' "$YOUTUBE_API_KEY" > GelecekBilimdeApp/secrets.xcconfig
+          fi
+
+      # ALTSTORE derleme koşulu YouTube ses kipini açar; App Store derlemesinde bu kod yoktur.
+      - name: Archive (unsigned, ALTSTORE)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project GelecekBilimdeApp.xcodeproj \
+            -scheme GelecekBilimdeApp \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/GelecekBilimde.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) ALTSTORE' \
+            archive | tail -n 100
+
+      - name: Package IPA
+        id: ipa
+        run: |
+          APP=$(ls -d build/GelecekBilimde.xcarchive/Products/Applications/*.app | head -1)
+          mkdir -p build/Payload
+          cp -R "$APP" build/Payload/
+          (cd build && zip -qry GelecekBilimde-AltStore.ipa Payload)
+          PLIST="$APP/Info.plist"
+          echo "version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$PLIST")" >> "$GITHUB_OUTPUT"
+          echo "build=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$PLIST")" >> "$GITHUB_OUTPUT"
+          echo "bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$PLIST")" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -f%z build/GelecekBilimde-AltStore.ipa)" >> "$GITHUB_OUTPUT"
+          ls -l build/GelecekBilimde-AltStore.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GelecekBilimde-AltStore
+          path: build/GelecekBilimde-AltStore.ipa
+
+      - name: Attach to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" build/GelecekBilimde-AltStore.ipa --clobber
+
+      - name: Update AltStore source
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          NOTES: ${{ github.event.release.body }}
+          VERSION: ${{ steps.ipa.outputs.version }}
+          BUILD: ${{ steps.ipa.outputs.build }}
+          BUNDLE: ${{ steps.ipa.outputs.bundle }}
+          SIZE: ${{ steps.ipa.outputs.size }}
+        run: |
+          git fetch origin altstore-source || true
+          mkdir -p site
+          git show origin/altstore-source:source.json > site/old.json 2>/dev/null || echo '{}' > site/old.json
+          python3 altstore/make_source.py site/old.json site/source.json
+          cd site
+          git init -q -b altstore-source
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f old.json
+          git add source.json
+          git commit -qm "AltStore kaynağı: $VERSION"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" altstore-source

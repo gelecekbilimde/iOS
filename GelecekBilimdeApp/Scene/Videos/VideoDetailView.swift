@@ -15,6 +15,10 @@ struct VideoDetailView: View {
 
     @State private var expanded = false
     @Environment(\.openURL) private var openURL
+    #if ALTSTORE
+    @State private var audioLoading = false
+    @State private var audioError: String?
+    #endif
 
     private var watchURL: URL { URL(string: "https://www.youtube.com/watch?v=\(videoId)")! }
 
@@ -35,8 +39,24 @@ struct VideoDetailView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        #if ALTSTORE
+        .alert(audioError ?? "", isPresented: Binding(get: { audioError != nil }, set: { if !$0 { audioError = nil } })) {
+            Button("Tamam", role: .cancel) {}
+        }
+        #endif
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
+                #if ALTSTORE
+                // Ses kipi (yalnız AltStore derlemesi): video ekran kapalıyken de podcast oynatıcısında dinlenir.
+                Button {
+                    playAudio()
+                } label: {
+                    if audioLoading { ProgressView() } else { Image(systemName: "headphones") }
+                }
+                .disabled(audioLoading)
+                .accessibilityLabel("Sesli dinle")
+                .accessibilityIdentifier("video_audio_mode")
+                #endif
                 ShareLink(item: watchURL) { Image(systemName: "square.and.arrow.up") }
                     .accessibilityLabel("Paylaş")
                 Button { openURL(watchURL) } label: { Image(systemName: "arrow.up.forward.app") }
@@ -44,6 +64,22 @@ struct VideoDetailView: View {
             }
         }
     }
+
+    #if ALTSTORE
+    private func playAudio() {
+        audioLoading = true
+        Task {
+            do {
+                NotificationCenter.default.post(name: YouTubePlayerView.pauseNotification, object: nil)
+                try await YouTubeAudio.play(videoId: videoId, title: snippet.title ?? "",
+                                            channel: snippet.channelTitle ?? snippet.videoOwnerChannelTitle)
+            } catch {
+                audioError = error.localizedDescription
+            }
+            audioLoading = false
+        }
+    }
+    #endif
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -116,14 +152,36 @@ struct TrailingIconLabelStyle: LabelStyle {
 }
 
 /// YouTube'un resmî gömülü oynatıcısı. Satır içinde oynar; Resim İçinde Resim desteklenir.
+/// Uygulama arka plana geçince video duraklatılır (YouTube koşulları arka planda oynatmaya izin vermez);
+/// Resim İçinde Resim açıksa video orada oynamaya devam eder (Android'deki gibi).
 struct YouTubePlayerView: UIViewRepresentable {
     let videoId: String
+
+    /// Oynatıcı çerçevesinin (youtube-nocookie) içinde çalışır: "gb-pause" mesajı gelince, video Resim İçinde
+    /// Resim'de değilse duraklatır. Sayfa gizlenince (arka plan) de aynısını yapar.
+    private static let pauseScript = """
+    (function () {
+      if (!/youtube(-nocookie)?\\.com$/.test(location.hostname)) return;
+      function pauseUnlessPiP() {
+        var v = document.querySelector('video');
+        if (!v) return;
+        var pip = document.pictureInPictureElement === v || v.webkitPresentationMode === 'picture-in-picture';
+        if (!pip) v.pause();
+      }
+      window.addEventListener('message', function (e) { if (e.data === 'gb-pause') pauseUnlessPiP(); });
+      document.addEventListener('visibilitychange', function () { if (document.hidden) pauseUnlessPiP(); });
+    })();
+    """
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.allowsPictureInPictureMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
+        config.userContentController.addUserScript(
+            WKUserScript(source: Self.pauseScript, injectionTime: .atDocumentEnd, forMainFrameOnly: false))
         let web = WKWebView(frame: .zero, configuration: config)
         web.isOpaque = false
         web.backgroundColor = .black
@@ -132,14 +190,46 @@ struct YouTubePlayerView: UIViewRepresentable {
         <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
         <style>html,body{margin:0;height:100%;background:#000}iframe{position:absolute;inset:0;width:100%;height:100%;border:0}</style>
         </head><body>
-        <iframe src="https://www.youtube-nocookie.com/embed/\(videoId)?playsinline=1&rel=0&modestbranding=1"
+        <iframe id="player" src="https://www.youtube-nocookie.com/embed/\(videoId)?playsinline=1&rel=0&modestbranding=1"
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
         </body></html>
         """
         // YouTube gömülü oynatıcı bir kaynak (referer) istiyor; uygulamanın kimliğiyle yüklenir.
         web.loadHTMLString(html, baseURL: URL(string: "https://com.gelecekbilimde.ios"))
+        context.coordinator.attach(web)
         return web
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {}
+
+    static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {
+        coordinator.detach()
+    }
+
+    final class Coordinator {
+        private weak var web: WKWebView?
+        private var observers: [NSObjectProtocol] = []
+
+        func attach(_ web: WKWebView) {
+            self.web = web
+            let center = NotificationCenter.default
+            for name in [UIApplication.didEnterBackgroundNotification, YouTubePlayerView.pauseNotification] {
+                observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                    self?.pause()
+                })
+            }
+        }
+
+        func detach() {
+            observers.forEach(NotificationCenter.default.removeObserver)
+            observers = []
+        }
+
+        func pause() {
+            web?.evaluateJavaScript("var f=document.getElementById('player'); if (f) f.contentWindow.postMessage('gb-pause', '*');")
+        }
+    }
+
+    /// Oynatıcıyı duraklatmak için (ör. AltStore'daki ses kipine geçerken).
+    static let pauseNotification = Notification.Name("YouTubePlayerPause")
 }

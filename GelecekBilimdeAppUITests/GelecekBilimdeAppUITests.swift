@@ -226,4 +226,102 @@ final class GelecekBilimdeAppUITests: XCTestCase {
         app.buttons["Bitti"].firstMatch.tap()
         waitFor(app.tabBars.buttons["Makaleler"], "Hakkında kapanmadı")
     }
+
+    func testSettingsScreen() {
+        launch()
+        let gear = element("settings_button")
+        waitFor(gear, "Ayarlar (dişli) düğmesi yok")
+        gear.tap()
+        waitFor(app.navigationBars["Ayarlar"], "Ayarlar açılmadı")
+        waitFor(element("setting_theme"), "Tema ayarı yok")
+        waitFor(element("setting_sources"), "Kaynaklar ayarı yok")
+        screenshot("Ayarlar")
+
+        element("setting_dergipark").tap()
+        waitFor(app.navigationBars["DergiPark dergileri"], "DergiPark dergileri açılmadı")
+        waitFor(app.switches["Turkish Journal of Astronomy and Astrophysics"], "DergiPark listesinde TJAA yok")
+        waitFor(element("dergipark_input"), "Dergi ekleme alanı yok")
+        screenshot("DergiPark")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        element("setting_arxiv").tap()
+        waitFor(app.navigationBars["arXiv alanları"], "arXiv alanları açılmadı")
+        waitFor(app.buttons["Gök adaları · astro-ph.GA"], "arXiv alanlarında Gök adaları yok")
+        screenshot("arXiv alanları")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        let personal = element("setting_personal")
+        scrollTo(personal)
+        personal.tap()
+        waitFor(app.navigationBars["Kişisel akış"], "Kişisel akış açılmadı")
+        waitFor(element("personal_model_stats"), "Model durumu yok")
+        waitFor(element("personal_import"), "Zotero içe aktarma düğmesi yok")
+        screenshot("Kişisel akış")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        let paperNotify = element("setting_paper_notify")
+        scrollTo(paperNotify)
+        waitFor(paperNotify, "Yeni bilimsel yayın bildirimi ayarı yok")
+        let backup = element("setting_backup")
+        scrollTo(backup)
+        waitFor(backup, "Yedekle yok")
+        waitFor(element("setting_restore"), "Geri yükle yok")
+        let about = element("setting_about")
+        scrollTo(about)
+        screenshot("Ayarlar alt kısım")
+        about.tap()
+        waitFor(app.navigationBars["Uygulama hakkında"], "Uygulama hakkında açılmadı")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["Bitti"].firstMatch.tap()
+        waitFor(app.tabBars.buttons["Makaleler"], "Ayarlar kapanmadı")
+    }
+
+    func testAboutHasNoSettingsRows() {
+        launch()
+        element("about_button").tap()
+        waitFor(app.navigationBars["Hakkında"], "Hakkında açılmadı")
+        // Bildirim ve tema ayarları Ayarlar'a taşındı.
+        XCTAssertFalse(app.switches["Yeni yazılar"].exists, "Hakkında'da bildirim ayarı kaldı")
+        XCTAssertFalse(app.buttons["Tema"].exists, "Hakkında'da tema ayarı kaldı")
+    }
+
+    func testForYouLearnsFromReactions() {
+        launch()
+        openTab("Akış")
+        let forYou = app.buttons["Sana göre"]
+        waitFor(forYou, "Sana göre sekmesi yok")
+        forYou.tap()
+        waitFor(element("for_you_empty"), timeout: 60, "Model boşken Sana göre boş durumu görünmedi")
+        screenshot("Sana göre boş")
+
+        let news = app.buttons["Haber"]
+        news.tap()
+        let title = element("feed_title")
+        waitFor(title, timeout: 60, "Akış kartları yüklenmedi")
+        title.tap()
+        let more = element("feed_more")
+        scrollTo(more)
+        waitFor(more, "Daha fazla böyle düğmesi yok")
+        waitFor(element("feed_less"), "Daha az böyle düğmesi yok")
+        more.tap()
+        XCTAssertTrue(more.isSelected, "Tepki seçili görünmüyor")
+        screenshot("Tepki")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        forYou.tap()
+        waitFor(element("feed_title"), timeout: 60, "Tepkiden sonra Sana göre dolmadı")
+        waitFor(element("feed_reason"), "Sana göre kartında eşleşen satırı yok")
+        screenshot("Sana göre")
+    }
+
+    func testPapersShowTags() {
+        launch()
+        openTab("Akış")
+        let papers = app.buttons["Bilimsel Yayın"]
+        scrollChipsTo(papers)
+        waitFor(papers, "Bilimsel Yayın filtresi yok")
+        papers.tap()
+        waitFor(element("feed_tags"), timeout: 60, "Bilimsel yayın kartlarında etiket (ör. astro-ph.GA) yok")
+        screenshot("Bilimsel yayınlar")
+    }
 }

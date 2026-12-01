@@ -73,6 +73,18 @@ final class NotificationPreferences: ObservableObject {
         self.newArticles = defaults.object(forKey: Key.newArticles) as? Bool ?? (!defaults.bool(forKey: Key.hasChosen) || hadAny)
     }
 
+    /// Yedekten geri yüklenen değerleri yeniden okur ve abonelikleri uygular.
+    @MainActor
+    func reloadFromDefaults() {
+        let chosen = defaults.bool(forKey: Key.hasChosen)
+        hasChosen = false // didSet abonelik tetiklemesin
+        newVideos = defaults.object(forKey: Key.newVideos) as? Bool ?? true
+        liveStreams = defaults.object(forKey: Key.liveStreams) as? Bool ?? true
+        newArticles = defaults.object(forKey: Key.newArticles) as? Bool ?? true
+        hasChosen = chosen
+        syncTopics()
+    }
+
     /// İlk açılış ekranındaki seçimi kaydeder. En az bir seçenek açıksa
     /// bildirim izni bu noktada (bağlamıyla birlikte) istenir.
     @MainActor

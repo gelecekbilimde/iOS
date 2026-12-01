@@ -11,8 +11,6 @@ import StoreKit
 struct AboutView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.requestReview) private var requestReview
-    @ObservedObject private var notifications = NotificationPreferences.shared
-    @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .system
 
     var body: some View {
         NavigationStack {
@@ -30,25 +28,6 @@ struct AboutView: View {
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 4)
-                }
-
-                Section {
-                    Toggle(isOn: $notifications.newArticles) { Label("Yeni yazılar", systemImage: "doc.text") }
-                    Toggle(isOn: $notifications.newVideos) { Label("Yeni YouTube videoları", systemImage: "play.rectangle") }
-                    Toggle(isOn: $notifications.liveStreams) { Label("Canlı yayınlar (Kick ve YouTube)", systemImage: "dot.radiowaves.left.and.right") }
-                } header: {
-                    Text("Bildirimler")
-                } footer: {
-                    Text("Bildirim gelmiyorsa iPhone Ayarlar > Gelecek Bilimde > Bildirimler bölümünden izin verildiğini kontrol edin.")
-                }
-                .disabled(!notifications.hasChosen)
-
-                Section("Görünüm") {
-                    Picker(selection: $theme) {
-                        ForEach(AppTheme.allCases) { Text($0.title).tag($0) }
-                    } label: {
-                        Label("Tema", systemImage: "circle.lefthalf.filled")
-                    }
                 }
 
                 Section("Bizi takip et") {

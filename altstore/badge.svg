@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="AltStore'dan edinin">
+  <rect x="0.75" y="0.75" width="178.5" height="54.5" rx="9" fill="#000" stroke="#a6a6a6" stroke-width="1.5"/>
+  <rect x="12" y="10" width="36" height="36" rx="9" fill="#018084"/>
+  <path d="M30 17 L40 38 H35.6 L33.6 33.5 H26.4 L24.4 38 H20 Z M27.8 30 H32.2 L30 25 Z" fill="#fff"/>
+  <text x="58" y="23" fill="#fff" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" letter-spacing="0.4">KAYNAĞI EKLEYİN</text>
+  <text x="57" y="43" fill="#fff" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" font-weight="600">AltStore</text>
+</svg>

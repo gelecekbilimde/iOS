@@ -91,12 +91,14 @@ enum PaperStore {
         let summary, categoryLabel, sourceName, author, authors, content, paperInfo, comment: String?
         let url: URL
         let publishedAt: Date
+        let tags: [String]?
 
         init(item: FeedItem) {
             id = item.id; title = item.title; type = item.type.rawValue; language = item.language
             category = item.category; summary = item.summary; categoryLabel = item.categoryLabel
             sourceName = item.sourceName; author = item.author; authors = item.authors; content = item.content
             paperInfo = item.paperInfo; comment = item.comment; url = item.url; publishedAt = item.publishedAt
+            tags = item.tags
         }
 
         var item: FeedItem {
@@ -104,7 +106,7 @@ enum PaperStore {
                      imageUrl: nil, language: language, category: category, categoryLabel: categoryLabel,
                      sourceName: sourceName, publishedAt: publishedAt, eventStartAt: nil, eventEndAt: nil,
                      eventCity: nil, online: nil, author: author, notice: nil, authors: authors, content: content,
-                     paperInfo: paperInfo, comment: comment)
+                     paperInfo: paperInfo, comment: comment, tags: tags)
         }
     }
 }

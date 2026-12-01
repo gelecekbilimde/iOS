@@ -28,6 +28,19 @@ enum RssSources {
         + "cat:astro-ph*+OR+cat:quant-ph+OR+cat:q-bio*+OR+cat:cs.AI+OR+cat:math.HO"
         + "&sortBy=submittedDate&sortOrder=descending&max_results=40"
 
+    /// Dili yayının metninden belirlenen kaynaklar (DergiPark'ta Türkçe ve İngilizce yayın var).
+    static let languageAuto = "auto"
+
+    /// Akış kaynakları: yerleşik liste (arXiv adresi seçilen alanlara göre) ve seçili DergiPark dergileri.
+    static func current() -> [RssSource] {
+        let arxiv = ArxivFields.feedURL()
+        return all.map { source in
+            guard source.categoryFromSource else { return source }
+            return RssSource(name: source.name, url: arxiv, language: source.language, type: source.type,
+                             defaultCategory: source.defaultCategory, categoryFromSource: true)
+        } + DergiPark.sources()
+    }
+
     static let all: [RssSource] = [
         // Türkçe
         .init(name: "Gelecek Bilimde", url: "https://www.gelecekbilimde.net/feed/", language: "tr", type: .article, defaultCategory: .general),
@@ -70,6 +83,32 @@ enum RssSources {
     ]
 
     static let languageLabels: [(String, String)] = [("tr", "Türkçe"), ("en", "İngilizce")]
+
+    private static let turkishLetters = try! NSRegularExpression(pattern: "[çğıöşüÇĞİÖŞÜ]")
+
+    /// Türkçe harf varsa "tr", yoksa "en".
+    static func detectLanguage(_ text: String) -> String {
+        turkishLetters.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil ? "tr" : "en"
+    }
+
+    /// Göreli ("/sites/x.jpg"), protokolsüz ("//cdn…") ve düz HTTP görsel adreslerini https'e çevirir.
+    static func absoluteURL(_ url: String?, base: String) -> String? {
+        guard let text = url?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+        let absolute: String?
+        if text.hasPrefix("http://") || text.hasPrefix("https://") {
+            absolute = text
+        } else if text.hasPrefix("//") {
+            absolute = "https:" + text
+        } else {
+            let escaped = text.replacingOccurrences(of: " ", with: "%20")
+            absolute = URL(string: base.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { URL(string: escaped, relativeTo: $0)?.absoluteURL.absoluteString }
+        }
+        guard let absolute else { return nil }
+        // Kaynaklar görselleri https ile de sunuyor; düz HTTP (ATS) yüklenmez.
+        if absolute.hasPrefix("https://") { return absolute }
+        if absolute.hasPrefix("http://") { return "https://" + absolute.dropFirst("http://".count) }
+        return nil
+    }
 
     /// arXiv alan kodu (ör. "astro-ph.GA", "q-bio.NC") → akış konusu.
     static func arxivCategory(_ term: String?) -> RssCategory? {
@@ -149,7 +188,7 @@ enum RssCategory: String, CaseIterable {
     var keywords: [String] {
         switch self {
         case .space: [
-            "uzay", "astronom", "gezegen", "galaksi", "yıldız", "kara delik", "karadelik", "mars", "güneş sistemi",
+            "uzay", "astronom", "gezegen", "galaksi", "gök ada", "gökada", "yıldız", "kara delik", "karadelik", "mars", "güneş sistemi",
             "teleskop", "nasa", "roket", "uydu", "kozmik", "evren", "astronot", "ay yüzeyi", "kuyruklu yıldız",
             "space", "planet", "galax", "black hole", "telescope", "rocket", "satellite", "cosmic", "cosmolog",
             "universe", "asteroid", "comet", "exoplanet", "moon", "lunar", "orbit", "stellar", "supernova",
@@ -249,6 +288,7 @@ final class RssParser: NSObject, XMLParserDelegate {
     private var stack: [String] = []
     private var texts: [String] = []
     private var dateText: String?
+    private var isAtom = false
 
     static func parse(_ data: Data) -> [RssEntry] {
         let delegate = RssParser()
@@ -263,6 +303,7 @@ final class RssParser: NSObject, XMLParserDelegate {
         let tag = name.lowercased()
         stack.append(tag)
         texts.append("")
+        if tag == "feed" { isAtom = true }
         if tag == "item" || tag == "entry" {
             current = RssEntry()
             dateText = nil
@@ -335,6 +376,9 @@ final class RssParser: NSObject, XMLParserDelegate {
             if !comment.isEmpty { entry.comment = comment }
         case "category":
             if !value.isEmpty { entry.categories.append(value) }
+        case "author" where !isAtom:
+            // RSS <author>: DergiPark'ta "A, B, C"; bazı kaynaklarda "e-posta (Ad Soyad)".
+            entry.authors.append(contentsOf: RssParser.rssAuthors(value))
         case "name", "dc:creator":
             let author = RssText.clean(value)
             if !author.isEmpty, author.count < 120 { entry.authors.append(author) }
@@ -342,6 +386,20 @@ final class RssParser: NSObject, XMLParserDelegate {
             break
         }
         current = entry
+    }
+}
+
+extension RssParser {
+    static func rssAuthors(_ raw: String) -> [String] {
+        let text = raw.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ")
+        if let regex = try? NSRegularExpression(pattern: "^\\S+@\\S+\\s*\\((.+)\\)$"),
+           let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+           let r = Range(match.range(at: 1), in: text) {
+            return [text[r].trimmingCharacters(in: .whitespaces)]
+        }
+        return text.components(separatedBy: CharacterSet(charactersIn: ",;"))
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && !$0.contains("@") && $0.count < 120 }
     }
 }
 
@@ -387,8 +445,7 @@ enum RssText {
     static func firstImage(_ html: String) -> String? {
         guard let match = img.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
               let range = Range(match.range(at: 1), in: html) else { return nil }
-        let url = String(html[range])
-        return url.hasPrefix("http") ? url : nil
+        return String(html[range])
     }
 
     static func truncate(_ text: String, max: Int = 300) -> String {
@@ -431,10 +488,13 @@ actor RssFeedRepository {
 
     private static let maxItemsPerSource = 20
     private static let cacheDuration: TimeInterval = 10 * 60
-    private static let userAgent = "Mozilla/5.0 (iPhone) GelecekBilimde-iOS (+https://www.gelecekbilimde.net)"
+    static let userAgent = "Mozilla/5.0 (iPhone) GelecekBilimde-iOS (+https://www.gelecekbilimde.net)"
 
     private var cache: [FeedItem] = []
     private var cachedAt: Date?
+    /// Kaynak listesi değişince (dergi, arXiv alanı) önbellek geçersizleşir.
+    private var cacheKey = ""
+
     private let session: URLSession = {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 12
@@ -443,16 +503,26 @@ actor RssFeedRepository {
     }()
 
     func items(forceRefresh: Bool = false) async throws -> [FeedItem] {
-        if !forceRefresh, let cachedAt, !cache.isEmpty, Date().timeIntervalSince(cachedAt) < Self.cacheDuration {
+        let sources = RssSources.current()
+        let key = sources.map(\.url).joined(separator: "\n")
+        if !forceRefresh, key == cacheKey, let cachedAt, !cache.isEmpty, Date().timeIntervalSince(cachedAt) < Self.cacheDuration {
             return cache
         }
         let session = self.session
         let results: [[FeedItem]?] = await withTaskGroup(of: [FeedItem]?.self) { group in
-            for source in RssSources.all {
+            // Aynı anda en fazla 6 istek: zayıf bağlantıda hepsi birden zaman aşımına düşmesin.
+            var iterator = sources.makeIterator()
+            for _ in 0..<6 {
+                guard let source = iterator.next() else { break }
                 group.addTask { try? await Self.fetch(source, session: session) }
             }
             var all: [[FeedItem]?] = []
-            for await result in group { all.append(result) }
+            for await result in group {
+                all.append(result)
+                if let source = iterator.next() {
+                    group.addTask { try? await Self.fetch(source, session: session) }
+                }
+            }
             return all
         }
         guard results.contains(where: { $0 != nil }) else { throw URLError(.cannotConnectToHost) }
@@ -461,13 +531,14 @@ actor RssFeedRepository {
             .filter { seen.insert($0.url).inserted }
             .sorted { $0.publishedAt > $1.publishedAt }
         cachedAt = Date()
+        cacheKey = key
         return cache
     }
 
     func search(_ query: FeedQuery, page: Int, size: Int, forceRefresh: Bool) async throws -> FeedPage {
         let search = query.search.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(with: Locale(identifier: "tr_TR"))
         let filtered = try await items(forceRefresh: forceRefresh).filter { item in
-            (query.type == nil || item.type == query.type)
+            (query.forYou || query.type == nil || item.type == query.type)
                 && (query.category == nil || item.category == query.category)
                 && (query.language == nil || item.language == query.language)
                 && !query.excludedSources.contains(item.sourceName ?? "")
@@ -475,8 +546,10 @@ actor RssFeedRepository {
                     || item.title.lowercased(with: Locale(identifier: "tr_TR")).contains(search)
                     || (item.summary ?? "").lowercased(with: Locale(identifier: "tr_TR")).contains(search))
         }
-        let totalPages = max(1, (filtered.count + size - 1) / size)
-        let content = Array(filtered.dropFirst((page - 1) * size).prefix(size))
+        // Sana göre: ilgi modeline göre sıralanır (tür süzgeci yok sayılır).
+        let list = query.forYou ? InterestModel.shared.rank(filtered) : filtered
+        let totalPages = max(1, (list.count + size - 1) / size)
+        let content = Array(list.dropFirst((page - 1) * size).prefix(size))
         return FeedPage(content: content, pageNumber: page, totalPageCount: totalPages)
     }
 
@@ -484,12 +557,12 @@ actor RssFeedRepository {
         FeedFilters(
             categories: RssCategory.allCases.map { .init(value: $0.rawValue, label: $0.label) },
             languages: RssSources.languageLabels.map { .init(value: $0.0, label: $0.1) },
-            sources: RssSources.all.map { .init(id: $0.name, name: $0.name, language: $0.language, type: $0.type.rawValue) },
+            sources: RssSources.current().map { .init(id: $0.name, name: $0.name, language: $0.language, type: $0.type.rawValue) },
             eventCities: []
         )
     }
 
-    private static func fetch(_ source: RssSource, session: URLSession) async throws -> [FeedItem] {
+    static func fetch(_ source: RssSource, session: URLSession, maxEntries: Int = maxItemsPerSource) async throws -> [FeedItem] {
         guard let url = URL(string: source.url) else { return [] }
         var request = URLRequest(url: url)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
@@ -500,7 +573,7 @@ actor RssFeedRepository {
             throw URLError(.badServerResponse)
         }
         return RssParser.parse(data)
-            .prefix(maxItemsPerSource)
+            .prefix(maxEntries)
             .compactMap { toItem(source, $0) }
     }
 
@@ -512,7 +585,14 @@ actor RssFeedRepository {
         let category = (source.categoryFromSource ? RssSources.arxivCategory(entry.categories.first) : nil)
             ?? RssCategory.categorize([entry.title, summary ?? "", entry.categories.joined(separator: " ")].joined(separator: " "),
                                       default: source.defaultCategory)
-        let image = entry.imageURL ?? entry.videoId.map { "https://i.ytimg.com/vi/\($0)/hqdefault.jpg" }
+        let image = RssSources.absoluteURL(entry.imageURL, base: entry.link)
+            ?? entry.videoId.map { "https://i.ytimg.com/vi/\($0)/hqdefault.jpg" }
+        let language = source.language == RssSources.languageAuto
+            ? RssSources.detectLanguage(entry.title + " " + (summary ?? "")) : source.language
+        var seenTags = Set<String>()
+        let tags = entry.categories.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty && $0.count <= 40 && seenTags.insert($0).inserted }
+            .prefix(source.categoryFromSource ? 5 : 3)
         return FeedItem(
             id: entry.link,
             type: source.type,
@@ -520,7 +600,7 @@ actor RssFeedRepository {
             summary: summary,
             url: url,
             imageUrl: image.flatMap(URL.init(string:)),
-            language: source.language,
+            language: language,
             category: category.rawValue,
             categoryLabel: category.label,
             sourceName: source.name,
@@ -536,7 +616,8 @@ actor RssFeedRepository {
             paperInfo: source.categoryFromSource
                 ? [RssSources.arxivId(entry.link), entry.categories.first].compactMap { $0 }.joined(separator: " · ")
                 : nil,
-            comment: entry.comment
+            comment: entry.comment,
+            tags: tags.isEmpty ? nil : Array(tags)
         )
     }
 

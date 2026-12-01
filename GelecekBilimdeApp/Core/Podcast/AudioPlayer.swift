@@ -57,7 +57,12 @@ final class AudioPlayer: ObservableObject {
         self.podcastTitle = podcastTitle
         position = 0
         duration = Double(episode.durationSeconds ?? 0)
-        let item = AVPlayerItem(url: episode.audioURL)
+        let item: AVPlayerItem
+        if let headers = episode.httpHeaders, !headers.isEmpty {
+            item = AVPlayerItem(asset: AVURLAsset(url: episode.audioURL, options: ["AVURLAssetHTTPHeaderFieldsKey": headers]))
+        } else {
+            item = AVPlayerItem(url: episode.audioURL)
+        }
         player.replaceCurrentItem(with: item)
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item,

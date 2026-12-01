@@ -18,6 +18,8 @@ struct FeedQuery: Equatable {
     var excludedSources: Set<String> = Set(UserDefaults.standard.stringArray(forKey: FeedQuery.excludedSourcesKey) ?? [])
     /// Yalnızca cihaza indirilen yayınlar (çevrim dışı çalışır).
     var downloadedOnly = false
+    /// Sana göre: içerikler cihazdaki ilgi modeline göre sıralanır.
+    var forYou = false
 
     static let excludedSourcesKey = "feed.excludedSources"
 
@@ -81,7 +83,8 @@ final class FeedAPI {
             let papers = PaperStore.list().filter { search.isEmpty || $0.title.lowercased().contains(search) }
             return FeedPage(content: papers, pageNumber: 1, totalPageCount: 1)
         }
-        guard baseURL != nil else {
+        // Sana göre sıralaması cihazda yapılır (ilgi modeli cihazdan çıkmaz).
+        guard baseURL != nil, !query.forYou else {
             return try await RssFeedRepository.shared.search(query, page: page, size: size, forceRefresh: forceRefresh)
         }
         var items: [URLQueryItem] = [

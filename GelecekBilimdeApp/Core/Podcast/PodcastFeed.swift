@@ -17,6 +17,8 @@ struct PodcastEpisode: Identifiable, Hashable {
     /// Bölüm notları (HTML).
     let notesHTML: String
     let episodeNumber: Int?
+    /// Akış sunucusunun istediği başlıklar (AltStore'daki YouTube ses kipi); podcast'te boş.
+    var httpHeaders: [String: String]? = nil
 }
 
 struct PodcastFeed {

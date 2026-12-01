@@ -75,6 +75,22 @@ final class LocalStorageManager {
         try load().reversed()
     }
 
+    /// Yedek için tüm yer imleri (eklenme sırasıyla).
+    func exportBookmarks() -> [BookmarkItem] { (try? load()) ?? [] }
+
+    /// Yedekten gelen yer imlerini mevcutlarla birleştirir; aynı yazı iki kez eklenmez. Eklenen sayıyı döner.
+    @discardableResult
+    func importBookmarks(_ restored: [BookmarkItem]) throws -> Int {
+        var items = try load()
+        var added = 0
+        for item in restored where !items.contains(where: { $0._id == item._id }) {
+            items.append(item)
+            added += 1
+        }
+        try save(items)
+        return added
+    }
+
     // MARK: - Dosya işlemleri
 
     private func load() throws -> [BookmarkItem] {

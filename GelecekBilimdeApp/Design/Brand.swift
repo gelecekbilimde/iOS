@@ -9,6 +9,16 @@ import SwiftUI
 
 // Renkler Assets.xcassets içinde (GBGreen #00B73B, GBBlue #096882, GBHero #08262E);
 // Xcode bunlardan Color.gbGreen / .gbBlue / .gbHero sembollerini kendisi üretiyor.
+// Ana renk (AccentColor) GB yeşili: açıkta #006E20, koyuda #00B73B. İkincil renk GB mavisi.
+
+extension Color {
+    /// İkincil renk: GB mavisi (koyu temada okunaklı açık tonu). Etiketler ve "eşleşen" satırı.
+    static let gbSecondary = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0x88 / 255, green: 0xD0 / 255, blue: 0xEE / 255, alpha: 1)
+            : UIColor(red: 0x09 / 255, green: 0x68 / 255, blue: 0x82 / 255, alpha: 1)
+    })
+}
 
 enum Links {
     static let website = URL(string: "https://gelecekbilimde.net")!
@@ -16,9 +26,9 @@ enum Links {
     static let volunteerApply = URL(string: "https://gelecekbilimde.net/basvur/")!
     static let patreon = URL(string: "https://www.patreon.com/cw/gelecekbilimde")!
     static let kreosus = URL(string: "https://kreosus.com/gelecek_bilimde/about")!
-    static let sourceCode = URL(string: "https://github.com/gelecekbilimde/ios")!
-    static let issues = URL(string: "https://github.com/gelecekbilimde/ios/issues")!
-    static let license = URL(string: "https://github.com/gelecekbilimde/ios/blob/main/LICENSE")!
+    static let sourceCode = URL(string: "https://github.com/gelecekbilimde/iOS")!
+    static let issues = URL(string: "https://github.com/gelecekbilimde/iOS/issues")!
+    static let license = URL(string: "https://github.com/gelecekbilimde/iOS/blob/main/LICENSE")!
     static let podcastFeed = URL(string: "https://anchor.fm/s/7138470/podcast/rss")!
 
     struct Social: Identifiable {
@@ -49,11 +59,21 @@ enum Links {
     ]
 }
 
-/// Sekmelerin sağ üstündeki Hakkında (i) düğmesi; Hakkında sayfasını sayfa (sheet) olarak açar.
+/// Sekmelerin sağ üstündeki Ayarlar (dişli) ve Hakkında (i) düğmeleri; ikisi de sayfa (sheet) olarak açılır.
 struct AboutToolbarButton: ToolbarContent {
     @Binding var isPresented: Bool
+    @Binding var settingsPresented: Bool
 
     var body: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                settingsPresented = true
+            } label: {
+                Image(systemName: "gearshape")
+            }
+            .accessibilityLabel("Ayarlar")
+            .accessibilityIdentifier("settings_button")
+        }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
                 isPresented = true
@@ -69,6 +89,7 @@ struct AboutToolbarButton: ToolbarContent {
 /// Bir sekmenin kökü: Hakkında düğmesi + sayfası ve alttaki mini oynatıcı.
 struct TabRoot<Content: View>: View {
     @State private var showAbout = false
+    @State private var showSettings = false
     let content: () -> Content
 
     init(@ViewBuilder content: @escaping () -> Content) {
@@ -78,9 +99,10 @@ struct TabRoot<Content: View>: View {
     var body: some View {
         NavigationStack {
             content()
-                .toolbar { AboutToolbarButton(isPresented: $showAbout) }
+                .toolbar { AboutToolbarButton(isPresented: $showAbout, settingsPresented: $showSettings) }
         }
         .sheet(isPresented: $showAbout) { AboutView() }
+        .sheet(isPresented: $showSettings) { SettingsView() }
         .safeAreaInset(edge: .bottom, spacing: 0) { MiniPlayerBar() }
     }
 }

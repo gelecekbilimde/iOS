@@ -64,6 +64,7 @@ enum UITestSupport {
         guard args.contains("-ui-testing"), let domain = Bundle.main.bundleIdentifier else { return }
         let defaults = UserDefaults.standard
         defaults.removePersistentDomain(forName: domain)
+        InterestModel.shared.reset()
         if args.contains("-skip-onboarding") {
             defaults.set(false, forKey: "notifications.newVideos")
             defaults.set(false, forKey: "notifications.liveStreams")
@@ -92,6 +93,9 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         if NotificationPreferences.shared.wantsAnyNotification {
             application.registerForRemoteNotifications()
         }
+        // Yeni bilimsel yayın denetimi (arka plan yenileme); açılıştan önce kaydedilmeli.
+        NewPapers.register()
+        NewPapers.schedule()
         return true
     }
 
@@ -150,7 +154,10 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
 
         // YouTube/Kick bildirimine tıklanınca videoyu ya da canlı yayını aç
         // (ilgili uygulama yüklüyse orada açılır).
-        if let url = NotificationPreferences.openableURL(from: userInfo["url"]) {
+        // Yeni bilimsel yayın bildirimi (cihazda üretilir): yayını aç.
+        if let string = userInfo[NewPapers.paperURLKey] as? String, string.hasPrefix("https://"), let url = URL(string: string) {
+            DispatchQueue.main.async { UIApplication.shared.open(url) }
+        } else if let url = NotificationPreferences.openableURL(from: userInfo["url"]) {
             DispatchQueue.main.async {
                 UIApplication.shared.open(url)
             }

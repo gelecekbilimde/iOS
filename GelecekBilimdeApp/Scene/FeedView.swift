@@ -26,9 +26,16 @@ final class FeedViewModel: ObservableObject {
 
     var canLoadMore: Bool { page < totalPages && !isLoading }
 
-    func loadFilters() async {
-        guard filters == nil else { return }
+    func loadFilters(force: Bool = false) async {
+        guard filters == nil || force else { return }
         filters = try? await api.fetchFilters()
+    }
+
+    /// Ayarlarda kaynak, dergi, arXiv alanı ya da kişisel model değişince.
+    func settingsChanged() async {
+        query.excludedSources = Set(UserDefaults.standard.stringArray(forKey: FeedQuery.excludedSourcesKey) ?? [])
+        await loadFilters(force: true)
+        await reload()
     }
 
     func reload(force: Bool = false) async {
@@ -86,11 +93,22 @@ struct FeedView: View {
                         message: message
                     )
                 } else if viewModel.items.isEmpty && !viewModel.isLoading {
-                    ContentUnavailableMessage(
-                        systemImage: "magnifyingglass",
-                        title: "İçerik bulunamadı",
-                        message: "Filtreleri değiştirmeyi deneyin."
-                    )
+                    if viewModel.query.forYou {
+                        ContentUnavailableMessage(
+                            systemImage: "sparkles",
+                            title: InterestModel.shared.isEmpty ? "“Sana göre” henüz seni tanımıyor" : "Şu an ilgine uyan yeni içerik yok",
+                            message: InterestModel.shared.isEmpty
+                                ? "Yazıları açtıkça, indirdikçe ve “Daha fazla böyle” dedikçe öğrenir. Ayarlar > Kişisel akış ve Zotero'dan Zotero kitaplığını da içe aktarabilirsin."
+                                : "Daha fazla içeriğe tepki verdikçe burası dolar."
+                        )
+                        .accessibilityIdentifier("for_you_empty")
+                    } else {
+                        ContentUnavailableMessage(
+                            systemImage: "magnifyingglass",
+                            title: "İçerik bulunamadı",
+                            message: "Filtreleri değiştirmeyi deneyin."
+                        )
+                    }
                 }
 
                 ForEach(viewModel.items) { item in
@@ -142,8 +160,11 @@ struct FeedView: View {
                 UserDefaults.standard.set(Array(excluded), forKey: FeedQuery.excludedSourcesKey)
             }
             .onChange(of: detailItem) { item in
-                // Okuma sayfasında indirilen/silinen yayınlar listeye yansısın.
-                if item == nil, viewModel.query.downloadedOnly { Task { await viewModel.reload() } }
+                // Okuma sayfasında indirilen/silinen yayınlar ve verilen tepkiler listeye yansısın.
+                if item == nil, viewModel.query.downloadedOnly || viewModel.query.forYou { Task { await viewModel.reload() } }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: FeedSettings.changedNotification)) { _ in
+                Task { await viewModel.settingsChanged() }
             }
             .task {
                 await viewModel.loadFilters()
@@ -172,19 +193,29 @@ struct FeedView: View {
     private var typeChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                chip(title: "Tümü", isSelected: viewModel.query.type == nil && !viewModel.query.downloadedOnly) {
+                chip(title: "Tümü", isSelected: viewModel.query.type == nil && !viewModel.query.downloadedOnly && !viewModel.query.forYou) {
                     viewModel.query.downloadedOnly = false
+                    viewModel.query.forYou = false
                     viewModel.query.type = nil
                 }
+                // Sana göre: cihazdaki ilgi modeline göre sıralı.
+                chip(title: "Sana göre", isSelected: viewModel.query.forYou) {
+                    viewModel.query.downloadedOnly = false
+                    viewModel.query.type = nil
+                    viewModel.query.forYou = true
+                }
+                .accessibilityIdentifier("chip_for_you")
                 ForEach(FeedItemType.allCases) { type in
-                    chip(title: type.label, isSelected: viewModel.query.type == type && !viewModel.query.downloadedOnly) {
+                    chip(title: type.label, isSelected: viewModel.query.type == type && !viewModel.query.downloadedOnly && !viewModel.query.forYou) {
                         viewModel.query.downloadedOnly = false
+                        viewModel.query.forYou = false
                         viewModel.query.type = type
                     }
                 }
                 // Cihaza indirilen yayınlar (çevrim dışı da açılır).
                 chip(title: "İndirilenler", isSelected: viewModel.query.downloadedOnly) {
                     viewModel.query.type = nil
+                    viewModel.query.forYou = false
                     viewModel.query.downloadedOnly = true
                 }
             }
@@ -285,7 +316,7 @@ private struct FeedCard: View {
                     .lineLimit(1)
             }
             .font(.subheadline.weight(.medium))
-            .foregroundStyle(item.notice == nil ? Color.accentColor : Color.orange)
+            .foregroundStyle(item.notice == nil ? Color.secondary : Color.orange)
             .accessibilityIdentifier("feed_meta")
 
             Text(item.title)
@@ -294,12 +325,24 @@ private struct FeedCard: View {
                 .lineLimit(3)
                 .accessibilityIdentifier("feed_title")
 
+            if let reason = item.reason {
+                Label("eşleşen: " + reason, systemImage: "sparkles")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(Color.gbSecondary)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("feed_reason")
+            }
+
             if serif, let summary = item.summary, !summary.isEmpty {
                 Text(summary)
                     .font(.system(.subheadline, design: .serif))
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                     .accessibilityIdentifier("feed_summary")
+            }
+
+            if let tags = item.tags, item.type == .paper, !tags.isEmpty {
+                TagRow(tags: Array(tags.prefix(3)))
             }
 
             HStack(spacing: 8) {
@@ -353,6 +396,7 @@ private struct FeedDetailView: View {
     @State private var isDownloading = false
     @State private var isDownloaded = false
     @State private var downloadFailed = false
+    @State private var risFile: URL?
     @Environment(\.openURL) private var openURL
 
     private struct DownloadedPDF: Identifiable {
@@ -369,7 +413,7 @@ private struct FeedDetailView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text([item.notice, item.categoryLabel, item.type.label].compactMap { $0 }.joined(separator: " · "))
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(item.notice == nil ? Color.accentColor : Color.orange)
+                    .foregroundStyle(item.notice == nil ? Color.secondary : Color.orange)
 
                 Text(item.title)
                     .font(.system(size: 28, weight: .bold, design: .serif))
@@ -388,6 +432,10 @@ private struct FeedDetailView: View {
                 if let comment = item.comment, !comment.isEmpty {
                     Text(comment)
                         .font(.footnote.weight(.semibold))
+                }
+
+                if let tags = item.tags, !tags.isEmpty {
+                    TagRow(tags: tags)
                 }
 
                 Divider().padding(.vertical, 4)
@@ -416,9 +464,18 @@ private struct FeedDetailView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                ReactionBar(item: item)
+                    .padding(.top, 8)
+
                 HStack(spacing: 10) {
                     ShareLink(item: item.url, subject: Text(item.title)) {
                         Text("Paylaş").frame(maxWidth: .infinity)
+                    }
+                    if let ris = risFile {
+                        ShareLink(item: ris) {
+                            Text("Zotero").frame(maxWidth: .infinity)
+                        }
+                        .accessibilityIdentifier("feed_zotero")
                     }
                     Button { openURL(item.url) } label: {
                         Text("Tarayıcıda aç").frame(maxWidth: .infinity)
@@ -507,7 +564,12 @@ private struct FeedDetailView: View {
         } message: {
             Text("İnternet bağlantını kontrol et ya da kaynağında oku.")
         }
-        .onAppear { isDownloaded = PaperStore.isDownloaded(item) }
+        .onAppear {
+            isDownloaded = PaperStore.isDownloaded(item)
+            // Açılan içerik: "Sana göre" için zayıf olumlu işaret (aynı içerik bir kez sayılır).
+            InterestModel.shared.noteOpened(item)
+            if risFile == nil { risFile = RisWriter.file([item], name: item.paperInfo ?? item.title) }
+        }
         .accessibilityIdentifier("feed_detail")
     }
 
@@ -515,7 +577,9 @@ private struct FeedDetailView: View {
         isDownloading = true
         Task {
             do {
+                let wasDownloaded = PaperStore.isDownloaded(item)
                 let file = try await PaperStore.download(item)
+                if !wasDownloaded { InterestModel.shared.noteDownloaded(item) }
                 isDownloaded = true
                 pdf = DownloadedPDF(url: file)
             } catch {
@@ -570,6 +634,63 @@ private struct FeedSourcesSheet: View {
         }
         .onAppear { draft = excluded }
         .accessibilityIdentifier("feed_sources_sheet")
+    }
+}
+
+/// "Daha az böyle / Daha fazla böyle": "Sana göre" akışı bunlardan öğrenir.
+private struct ReactionBar: View {
+    let item: FeedItem
+    @State private var reaction = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("“Sana göre” akışı bunlardan öğrenir.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 10) {
+                button("Daha az böyle", systemImage: "hand.thumbsdown", value: -1, id: "feed_less")
+                button("Daha fazla böyle", systemImage: "hand.thumbsup", value: 1, id: "feed_more")
+            }
+        }
+        .onAppear { reaction = InterestModel.shared.reaction(for: item) }
+    }
+
+    private func button(_ title: String, systemImage: String, value: Int, id: String) -> some View {
+        let selected = reaction == value
+        return Button {
+            // Aynı düğmeye yeniden basılırsa tepki geri alınır.
+            reaction = selected ? 0 : value
+            InterestModel.shared.react(item, reaction: reaction)
+        } label: {
+            Label(title, systemImage: selected ? systemImage + ".fill" : systemImage)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .tint(selected ? Color.accentColor : Color.secondary)
+        .controlSize(.large)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier(id)
+    }
+}
+
+/// Kaynağın etiketleri ("astro-ph.GA" gibi), GB mavisi küçük kapsüller.
+private struct TagRow: View {
+    let tags: [String]
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(tags, id: \.self) { tag in
+                    Text(tag)
+                        .font(.caption.weight(.medium).monospaced())
+                        .foregroundStyle(Color.gbSecondary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color.gbSecondary.opacity(0.12), in: Capsule())
+                }
+            }
+        }
+        .accessibilityIdentifier("feed_tags")
     }
 }
 
