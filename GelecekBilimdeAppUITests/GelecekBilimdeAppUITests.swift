@@ -227,6 +227,20 @@ final class GelecekBilimdeAppUITests: XCTestCase {
         waitFor(app.tabBars.buttons["Makaleler"], "Hakkında kapanmadı")
     }
 
+    /// Filtre satırını sona kadar kaydırır ("Sana göre" en sonda). Ekran koordinatıyla sürüklenir;
+    /// çiplerden birini tutmak, çip ekrandan çıkınca çalışmaz.
+    private func revealLastChip(toEnd: Bool = true) {
+        let first = app.buttons["Tümü"]
+        waitFor(first, "Tümü çipi yok")
+        let window = app.windows.firstMatch.frame
+        let y = (first.frame.midY - window.minY) / window.height
+        for _ in 0..<3 {
+            let (from, to): (CGFloat, CGFloat) = toEnd ? (0.9, 0.1) : (0.1, 0.9)
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: from, dy: y))
+            start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: to, dy: y)))
+        }
+    }
+
     func testSettingsScreen() {
         launch()
         let gear = element("settings_button")
@@ -290,10 +304,12 @@ final class GelecekBilimdeAppUITests: XCTestCase {
         openTab("Akış")
         let forYou = app.buttons["Sana göre"]
         waitFor(forYou, "Sana göre sekmesi yok")
+        revealLastChip()
         forYou.tap()
         waitFor(element("for_you_empty"), timeout: 60, "Model boşken Sana göre boş durumu görünmedi")
         screenshot("Sana göre boş")
 
+        revealLastChip(toEnd: false)
         let news = app.buttons["Haber"]
         news.tap()
         let title = element("feed_title")
@@ -308,6 +324,7 @@ final class GelecekBilimdeAppUITests: XCTestCase {
         screenshot("Tepki")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
+        revealLastChip()
         forYou.tap()
         waitFor(element("feed_title"), timeout: 60, "Tepkiden sonra Sana göre dolmadı")
         waitFor(element("feed_reason"), "Sana göre kartında eşleşen satırı yok")
@@ -330,7 +347,9 @@ final class GelecekBilimdeAppUITests: XCTestCase {
         let arxiv = app.switches["arXiv"]
         scrollTo(arxiv, maxSwipes: 15)
         waitFor(arxiv, "Kaynak listesinde arXiv yok")
-        arxiv.tap()
+        // Anahtarın kendisine dokun (satırın ortası yazıya denk gelir ve anahtarı değiştirmez).
+        arxiv.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertEqual(arxiv.value as? String, "1", "arXiv seçilemedi")
         app.buttons["Uygula"].tap()
         waitFor(element("feed_title"), timeout: 90, "arXiv kartları yüklenmedi")
         let tags = element("feed_tags")
