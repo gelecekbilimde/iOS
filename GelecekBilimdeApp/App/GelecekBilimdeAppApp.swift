@@ -63,6 +63,7 @@ enum UITestSupport {
         let defaults = UserDefaults.standard
         defaults.removePersistentDomain(forName: domain)
         InterestModel.shared.reset()
+        CrashLog.shared.clear()
         if args.contains("-skip-onboarding") {
             defaults.set(false, forKey: "notifications.newVideos")
             defaults.set(false, forKey: "notifications.liveStreams")
@@ -92,6 +93,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         }
         // Yeni bilimsel yayın denetimi (arka plan yenileme); açılıştan önce kaydedilmeli.
         NewPapers.register()
+        // Çökme tanılamaları (MetricKit) yalnızca cihazda saklanır: Ayarlar > Hata günlüğü.
+        CrashLog.shared.start()
         NewPapers.schedule()
         return true
     }

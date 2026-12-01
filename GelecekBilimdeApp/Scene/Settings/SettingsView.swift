@@ -26,6 +26,7 @@ struct SettingsView: View {
     @State private var importing = false
     @State private var pendingRestore: Data?
     @State private var message: String?
+    @State private var showsCrashLog = false
 
     private var sourceNames: [String] { RssSources.current().map(\.name) }
     private var paperSourceNames: [String] { ArxivFields.paperSources().map(\.name) }
@@ -167,6 +168,15 @@ struct SettingsView: View {
                 }
 
                 Section("Uygulama") {
+                    Button {
+                        showsCrashLog = true
+                    } label: {
+                        SettingRow(title: "Hata günlüğü", systemImage: "ladybug",
+                                   summary: CrashLog.shared.entries().isEmpty
+                                       ? "Kayıt yok. Uygulama çökerse ayrıntılar yalnızca bu cihazda saklanır; hiçbir şey kendiliğinden gönderilmez."
+                                       : "\(CrashLog.shared.entries().count) çökme kaydı. Görüp istersen bize gönderebilirsin.")
+                    }
+                    .accessibilityIdentifier("setting_crash_log")
                     NavigationLink {
                         AppInfoView()
                     } label: {
@@ -205,6 +215,7 @@ struct SettingsView: View {
             } message: {
                 Text("Ayarlar ve kişisel akış modeli yedektekiyle değişir; Kaydedilenler birleştirilir.")
             }
+            .sheet(isPresented: $showsCrashLog) { CrashLogView() }
             .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
                 Button("Tamam", role: .cancel) {}
             }
@@ -246,6 +257,54 @@ struct SettingsView: View {
     private var topicsSummary: String {
         notifyTopics.isEmpty ? "Tüm konular"
             : RssCategory.allCases.filter { notifyTopics.contains($0.rawValue) }.map(\.label).joined(separator: ", ")
+    }
+}
+
+/// Hata günlüğü: kayıtlar gösterilir; göndermek kullanıcının seçimidir.
+struct CrashLogView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var entries = CrashLog.shared.entries()
+
+    private var text: String { entries.joined(separator: CrashLog.separator) }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if entries.isEmpty {
+                    Text("Kayıt yok. Uygulama çökerse hatanın türü ve kod adresleri yalnızca bu cihazda saklanır; kişisel bilgi yazılmaz ve hiçbir şey kendiliğinden gönderilmez.")
+                        .foregroundStyle(.secondary)
+                        .padding()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .accessibilityIdentifier("crash_log_empty")
+                } else {
+                    ScrollView {
+                        Text(text)
+                            .font(.caption.monospaced())
+                            .textSelection(.enabled)
+                            .padding()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .accessibilityIdentifier("crash_log_text")
+                }
+            }
+            .navigationTitle("Hata günlüğü")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Kapat") { dismiss() } }
+                if !entries.isEmpty {
+                    ToolbarItemGroup(placement: .bottomBar) {
+                        Button("Sil", role: .destructive) {
+                            CrashLog.shared.clear()
+                            entries = []
+                        }
+                        Spacer()
+                        ShareLink(item: text, subject: Text("Gelecek Bilimde iOS hata günlüğü")) {
+                            Label("Gönder", systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

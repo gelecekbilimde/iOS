@@ -107,18 +107,51 @@ enum NewPapers {
     }
 
     private static func show(_ items: [FeedItem]) async {
+        // Kişisel akış modeli varsa en uygun yayın başa alınır ("Günün yayınları").
+        let digest = PaperDigest.build(items, ranked: InterestModel.shared.rank(items))
         let content = UNMutableNotificationContent()
-        if items.count == 1, let item = items.first {
-            content.title = [item.sourceName, item.tags?.first ?? item.categoryLabel].compactMap { $0 }.joined(separator: " · ")
-            content.body = item.title
-            content.userInfo = [paperURLKey: item.url.absoluteString]
-        } else {
-            content.title = "\(items.count) yeni bilimsel yayın"
-            content.body = items.prefix(6).map { "• \($0.sourceName ?? ""): \($0.title)" }.joined(separator: "\n")
-        }
+        content.title = digest.title
+        content.body = digest.bigText
+        if let open = digest.open { content.userInfo = [paperURLKey: open.url.absoluteString] }
         content.sound = .default
         content.threadIdentifier = "new-papers"
         let request = UNNotificationRequest(identifier: "new-papers-\(Int(Date().timeIntervalSince1970))", content: content, trigger: nil)
         try? await UNUserNotificationCenter.current().add(request)
+    }
+}
+
+/// Yeni yayın bildiriminin metni (Android'deki PaperDigest ile aynı). Tek yayında kaynak · etiket ve başlık;
+/// birden çok yayında "Günün yayınları": kişisel akış modeline en uygun olan başta ve neden seçildiği, ardından diğerleri.
+enum PaperDigest {
+
+    struct Digest {
+        let title: String
+        /// Kapalı bildirimde görünen satır
+        let text: String
+        /// Açık bildirimdeki tam metin
+        let bigText: String
+        /// Dokununca açılacak yayın (yoksa uygulama açılır)
+        let open: FeedItem?
+    }
+
+    private static let maxLines = 6
+
+    static func build(_ fresh: [FeedItem], ranked: [FeedItem]) -> Digest {
+        if fresh.count == 1, let single = fresh.first {
+            let title = [single.sourceName, single.tags?.first ?? single.categoryLabel].compactMap { $0 }.joined(separator: " · ")
+            return Digest(title: title, text: single.title, bigText: single.title, open: single)
+        }
+        let best = ranked.first
+        let title = "Günün yayınları · \(fresh.count) yeni"
+        let others = fresh.filter { $0.url != best?.url }
+            .prefix(best != nil ? maxLines - 1 : maxLines)
+            .map { "• \($0.sourceName ?? ""): \($0.title)" }
+            .joined(separator: "\n")
+        if let best {
+            let why = best.reason.map { "İlgine en uygun olanı; eşleşen: \($0)" } ?? "İlgine en uygun olanı"
+            return Digest(title: title, text: best.title,
+                          bigText: [best.title, why, others].filter { !$0.isEmpty }.joined(separator: "\n"), open: best)
+        }
+        return Digest(title: title, text: fresh.first?.title ?? "", bigText: others, open: nil)
     }
 }
