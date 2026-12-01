@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/tr/app/gelecek-bilimde/id1499955244"><img alt="App Store'dan indirin" src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" width="168" height="56" align="middle"></a>
-  <a href="#altstore"><img alt="AltStore'dan edinin" src="altstore/badge.svg" width="168" height="56" align="middle"></a>
+  <a href="#altstore"><img alt="AltStore'dan edinin" src="altstore/badge.svg" width="180" height="56" align="middle"></a>
 </p>
 
 <p align="center"><small>AltStore sürümünde App Store kurallarının izin vermediği YouTube ses kipi de var. Kaynak adresi: <code>https://raw.githubusercontent.com/gelecekbilimde/ios/altstore-source/source.json</code></small></p>
