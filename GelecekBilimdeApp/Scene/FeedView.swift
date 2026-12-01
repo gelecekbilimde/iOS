@@ -205,6 +205,12 @@ struct FeedView: View {
                     viewModel.query.forYou = true
                 }
                 .accessibilityIdentifier("chip_for_you")
+                // Cihaza indirilen yayınlar (çevrim dışı da açılır).
+                chip(title: "İndirilenler", isSelected: viewModel.query.downloadedOnly) {
+                    viewModel.query.type = nil
+                    viewModel.query.forYou = false
+                    viewModel.query.downloadedOnly = true
+                }
                 ForEach(FeedItemType.allCases) { type in
                     chip(title: type.label, isSelected: viewModel.query.type == type && !viewModel.query.downloadedOnly && !viewModel.query.forYou) {
                         viewModel.query.downloadedOnly = false
@@ -212,17 +218,10 @@ struct FeedView: View {
                         viewModel.query.type = type
                     }
                 }
-                // Cihaza indirilen yayınlar (çevrim dışı da açılır).
-                chip(title: "İndirilenler", isSelected: viewModel.query.downloadedOnly) {
-                    viewModel.query.type = nil
-                    viewModel.query.forYou = false
-                    viewModel.query.downloadedOnly = true
-                }
             }
             .padding(.horizontal)
             .padding(.vertical, 8)
         }
-        .accessibilityIdentifier("feed_chips")
     }
 
     private func chip(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {

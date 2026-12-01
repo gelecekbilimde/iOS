@@ -138,10 +138,9 @@ final class GelecekBilimdeAppUITests: XCTestCase {
 
     private func scrollChipsTo(_ element: XCUIElement) {
         var swipes = 0
-        // Filtre satırı (Sana göre eklenince uzadı): satırın kendisi kaydırılır.
-        let chips = self.element("feed_chips")
+        let chip = app.buttons["Haber"]
         while !(element.exists && element.isHittable) && swipes < 5 {
-            chips.swipeLeft()
+            chip.swipeLeft()
             swipes += 1
         }
     }
@@ -333,6 +332,7 @@ final class GelecekBilimdeAppUITests: XCTestCase {
         waitFor(arxiv, "Kaynak listesinde arXiv yok")
         arxiv.tap()
         app.buttons["Uygula"].tap()
+        waitFor(element("feed_title"), timeout: 90, "arXiv kartları yüklenmedi")
         let tags = element("feed_tags")
         waitFor(tags, timeout: 60, "arXiv kartlarında etiket yok")
         XCTAssertTrue(tags.label.hasPrefix("Etiketler: "), "Etiket satırı okunmuyor: \(tags.label)")

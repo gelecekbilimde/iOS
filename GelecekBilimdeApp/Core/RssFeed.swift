@@ -497,8 +497,9 @@ actor RssFeedRepository {
 
     private let session: URLSession = {
         let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = 12
-        config.timeoutIntervalForResource = 15
+        config.timeoutIntervalForRequest = 15
+        // arXiv API yanıtı sık sık 15 saniyeyi aşıyor; tek istek için üst sınır.
+        config.timeoutIntervalForResource = 40
         return URLSession(configuration: config)
     }()
 
@@ -565,6 +566,8 @@ actor RssFeedRepository {
     static func fetch(_ source: RssSource, session: URLSession, maxEntries: Int = maxItemsPerSource) async throws -> [FeedItem] {
         guard let url = URL(string: source.url) else { return [] }
         var request = URLRequest(url: url)
+        // arXiv API yavaş yanıt verebilir; diğer kaynaklar 15 saniyede düşer.
+        request.timeoutInterval = source.categoryFromSource ? 35 : 15
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         request.setValue("application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
                          forHTTPHeaderField: "Accept")
