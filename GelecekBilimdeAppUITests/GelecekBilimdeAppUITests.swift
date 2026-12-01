@@ -280,6 +280,12 @@ final class GelecekBilimdeAppUITests: XCTestCase {
         scrollTo(backup)
         waitFor(backup, "Yedekle yok")
         waitFor(element("setting_restore"), "Geri yükle yok")
+        // Hata günlüğü: kayıt yokken açıklama gösterilir.
+        let crashLog = element("setting_crash_log")
+        scrollTo(crashLog)
+        crashLog.tap()
+        waitFor(element("crash_log_empty"), "Hata günlüğü açılmadı")
+        app.buttons["Kapat"].tap()
         let about = element("setting_about")
         scrollTo(about)
         screenshot("Ayarlar alt kısım")

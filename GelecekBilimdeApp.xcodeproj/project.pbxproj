@@ -82,6 +82,7 @@
 		35E7F5893FE629F3D0B15E71 /* YouTubeAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F52CCFA3BD48198CB1C414 /* YouTubeAudio.swift */; };
 		524097E5F4C9B81432D0BCD7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B62B240C99CF44CB815BA28 /* SettingsView.swift */; };
 		7E57B24E2EE5EA586CB6CEF9 /* PersonalFeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51559C443707BD1DC2CC1913 /* PersonalFeedView.swift */; };
+		DDBC9229ED2D4C41A52CC0AD /* CrashLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = B59C1D14F746DD30DE295930 /* CrashLog.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -165,6 +166,7 @@
 		A7F52CCFA3BD48198CB1C414 /* YouTubeAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeAudio.swift; sourceTree = "<group>"; };
 		8B62B240C99CF44CB815BA28 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		51559C443707BD1DC2CC1913 /* PersonalFeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalFeedView.swift; sourceTree = "<group>"; };
+		B59C1D14F746DD30DE295930 /* CrashLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrashLog.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -351,6 +353,7 @@
 		1ECFBB672B249D640001D732 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				B59C1D14F746DD30DE295930 /* CrashLog.swift */,
 				A7F52CCFA3BD48198CB1C414 /* YouTubeAudio.swift */,
 				BA2B7957C583AD9967476F65 /* Backup.swift */,
 				DFF3229D56089D121A3AD9C7 /* NewPapers.swift */,
@@ -582,6 +585,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DDBC9229ED2D4C41A52CC0AD /* CrashLog.swift in Sources */,
 				7E57B24E2EE5EA586CB6CEF9 /* PersonalFeedView.swift in Sources */,
 				524097E5F4C9B81432D0BCD7 /* SettingsView.swift in Sources */,
 				35E7F5893FE629F3D0B15E71 /* YouTubeAudio.swift in Sources */,
