@@ -138,9 +138,10 @@ final class GelecekBilimdeAppUITests: XCTestCase {
 
     private func scrollChipsTo(_ element: XCUIElement) {
         var swipes = 0
-        let chip = app.buttons["Haber"]
+        // Filtre satırı (Sana göre eklenince uzadı): satırın kendisi kaydırılır.
+        let chips = self.element("feed_chips")
         while !(element.exists && element.isHittable) && swipes < 5 {
-            chip.swipeLeft()
+            chips.swipeLeft()
             swipes += 1
         }
     }
@@ -317,11 +318,24 @@ final class GelecekBilimdeAppUITests: XCTestCase {
     func testPapersShowTags() {
         launch()
         openTab("Akış")
-        let papers = app.buttons["Bilimsel Yayın"]
-        scrollChipsTo(papers)
-        waitFor(papers, "Bilimsel Yayın filtresi yok")
-        papers.tap()
-        waitFor(element("feed_tags"), timeout: 60, "Bilimsel yayın kartlarında etiket (ör. astro-ph.GA) yok")
-        screenshot("Bilimsel yayınlar")
+        waitFor(app.navigationBars["Bilim Akışı"], "Bilim Akışı açılmadı")
+        // Yalnız arXiv: her kaydın alan kodları (ör. astro-ph.GA) etiket olarak görünmeli.
+        let filters = app.navigationBars["Bilim Akışı"].buttons["Filtreler"]
+        waitFor(filters, "Filtreler düğmesi yok")
+        filters.tap()
+        let sources = app.buttons["Kaynaklar: Tümü"]
+        waitFor(sources, timeout: 30, "Filtre menüsünde Kaynaklar yok")
+        sources.tap()
+        waitFor(app.navigationBars["Kaynaklar"], "Kaynak listesi açılmadı")
+        app.buttons["Tümünü kaldır"].tap()
+        let arxiv = app.switches["arXiv"]
+        scrollTo(arxiv, maxSwipes: 15)
+        waitFor(arxiv, "Kaynak listesinde arXiv yok")
+        arxiv.tap()
+        app.buttons["Uygula"].tap()
+        let tags = element("feed_tags")
+        waitFor(tags, timeout: 60, "arXiv kartlarında etiket yok")
+        XCTAssertTrue(tags.label.hasPrefix("Etiketler: "), "Etiket satırı okunmuyor: \(tags.label)")
+        screenshot("arXiv etiketleri")
     }
 }

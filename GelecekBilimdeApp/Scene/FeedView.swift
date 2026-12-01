@@ -222,6 +222,7 @@ struct FeedView: View {
             .padding(.horizontal)
             .padding(.vertical, 8)
         }
+        .accessibilityIdentifier("feed_chips")
     }
 
     private func chip(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
@@ -689,8 +690,10 @@ private struct TagRow: View {
                         .background(Color.gbSecondary.opacity(0.12), in: Capsule())
                 }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Etiketler: " + tags.joined(separator: ", "))
+            .accessibilityIdentifier("feed_tags")
         }
-        .accessibilityIdentifier("feed_tags")
     }
 }
 
