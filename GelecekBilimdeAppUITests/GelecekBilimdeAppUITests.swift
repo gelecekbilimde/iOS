@@ -313,7 +313,12 @@ final class GelecekBilimdeAppUITests: XCTestCase {
         // Açınca klasör seçicisi açılır; vazgeçilirse kapalı kalır.
         autoBackup.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         let cancel = app.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "Vazgeç", "İptal"])).firstMatch
-        waitFor(cancel, "Klasör seçicisi açılmadı")
+        if !cancel.waitForExistence(timeout: 15) {
+            screenshot("Klasör seçicisi yok")
+            let buttons = app.buttons.allElementsBoundByIndex.prefix(40).map { "\($0.identifier)|\($0.label)" }
+            XCTFail("Klasör seçicisi açılmadı. Düğmeler: \(buttons.joined(separator: ", ")) | sayfa: \(app.sheets.count) \(app.navigationBars.allElementsBoundByIndex.map(\.identifier))")
+            return
+        }
         screenshot("Yedek klasörü seçicisi")
         cancel.tap()
         waitFor(app.navigationBars["Ayarlar"], "Klasör seçicisi kapanmadı")
