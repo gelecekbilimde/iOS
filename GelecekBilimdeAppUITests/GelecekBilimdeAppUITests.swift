@@ -309,6 +309,23 @@ final class GelecekBilimdeAppUITests: XCTestCase {
         XCTAssertEqual(autoBackup.value as? String, "0", "Otomatik yedekle başta açık")
         XCTAssertFalse(element("setting_auto_backup_now").exists, "Klasör seçilmeden Şimdi yedekle görünüyor")
         screenshot("Otomatik yedekle")
+
+        // Açınca klasör seçicisi açılır; vazgeçilirse kapalı kalır.
+        autoBackup.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        let cancel = app.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "Vazgeç", "İptal"])).firstMatch
+        waitFor(cancel, "Klasör seçicisi açılmadı")
+        screenshot("Yedek klasörü seçicisi")
+        cancel.tap()
+        waitFor(app.navigationBars["Ayarlar"], "Klasör seçicisi kapanmadı")
+        XCTAssertEqual(element("setting_auto_backup").value as? String, "0", "Klasör seçilmeden otomatik yedek açıldı")
+
+        // Geri yükle'nin dosya seçicisi de hâlâ açılmalı (iki dosya seçici aynı ekranda).
+        let restore = element("setting_restore")
+        scrollTo(restore)
+        restore.tap()
+        waitFor(cancel, "Geri yükle dosya seçicisi açılmadı")
+        cancel.tap()
+        waitFor(app.navigationBars["Ayarlar"], "Dosya seçicisi kapanmadı")
     }
 
     func testAboutHasNoSettingsRows() {
