@@ -8,8 +8,6 @@
 import SwiftUI
 import Firebase
 import UserNotifications
-import FirebaseAnalytics
-import FirebaseInAppMessaging
 import FirebaseMessaging
 
 
@@ -83,7 +81,6 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         // Firebase'i yapılandır
         FirebaseApp.configure()
         FirebaseConfiguration.shared.setLoggerLevel(.min)
-        Analytics.setAnalyticsCollectionEnabled(true)
 
         Messaging.messaging().delegate = self
         UNUserNotificationCenter.current().delegate = self
