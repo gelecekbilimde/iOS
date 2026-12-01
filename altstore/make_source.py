@@ -23,17 +23,19 @@ def main(old_path: str, new_path: str) -> None:
     for app in old.get("apps", []):
         old_versions = app.get("versions", [])
 
-    tag = os.environ["TAG"]
+    tag = os.environ.get("TAG", "")
+    download = os.environ.get("DOWNLOAD_URL") or f"https://github.com/{REPO}/releases/download/{tag}/GelecekBilimde-AltStore.ipa"
     version = {
         "version": os.environ["VERSION"],
         "buildVersion": os.environ.get("BUILD", "1"),
         "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "localizedDescription": (os.environ.get("NOTES") or "Yenilikler için GitHub sürüm notlarına bakın.").strip(),
-        "downloadURL": f"https://github.com/{REPO}/releases/download/{tag}/GelecekBilimde-AltStore.ipa",
+        "localizedDescription": (os.environ.get("NOTES") or "Yenilikler için GitHub sürüm notlarına bakın.").strip()[:2000],
+        "downloadURL": download,
         "size": int(os.environ.get("SIZE", "0")),
         "minOSVersion": "16.0",
     }
-    versions = [version] + [v for v in old_versions if v.get("version") != version["version"]][:9]
+    key = lambda v: (v.get("version"), v.get("buildVersion"))
+    versions = [version] + [v for v in old_versions if key(v) != key(version) and "altstore-builds" not in v.get("downloadURL", "")][:9]
 
     source = {
         "name": "Gelecek Bilimde",

@@ -4,11 +4,19 @@ name: AltStore
 # AltStore kaynağını (altstore-source dalındaki source.json) günceller. AltStore uygulamayı
 # kullanıcının kendi Apple Kimliğiyle imzalar; bu yüzden imza gerekmez.
 # Elle çalıştırılınca yalnızca IPA'yı artifact olarak yükler.
+# Deneme: ios-v3 dalına her push'ta deneme IPA'sı altstore-builds dalına konur ve kaynak ona yönlenir
+# (etiket ya da sürüm oluşturulmaz). Sürüm numarası iş akışı çalıştırma numarasıdır; AltStore güncellemeyi görür.
 
 on:
   release:
     types: [published]
+  push:
+    branches: [ios-v3]
   workflow_dispatch:
+
+concurrency:
+  group: altstore
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -40,6 +48,7 @@ jobs:
             -archivePath build/GelecekBilimde.xcarchive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) ALTSTORE' \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             archive | tail -n 100
 
       - name: Package IPA
@@ -68,11 +77,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ github.event.release.tag_name }}" build/GelecekBilimde-AltStore.ipa --clobber
 
+      - name: Publish test IPA
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p builds && cp build/GelecekBilimde-AltStore.ipa builds/
+          cd builds
+          git init -q -b altstore-builds
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add GelecekBilimde-AltStore.ipa
+          git commit -qm "Deneme IPA: ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" altstore-builds
+
       - name: Update AltStore source
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || github.event_name == 'push'
         env:
           TAG: ${{ github.event.release.tag_name }}
-          NOTES: ${{ github.event.release.body }}
+          DOWNLOAD_URL: ${{ github.event_name == 'push' && format('https://raw.githubusercontent.com/{0}/altstore-builds/GelecekBilimde-AltStore.ipa?run={1}', github.repository, github.run_number) || '' }}
+          NOTES: ${{ github.event_name == 'push' && format('Deneme sürümü ({0}): {1}', github.ref_name, github.event.head_commit.message) || github.event.release.body }}
           VERSION: ${{ steps.ipa.outputs.version }}
           BUILD: ${{ steps.ipa.outputs.build }}
           BUNDLE: ${{ steps.ipa.outputs.bundle }}
