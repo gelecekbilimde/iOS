@@ -93,8 +93,8 @@ jobs:
         if: github.event_name == 'release' || github.event_name == 'push'
         env:
           TAG: ${{ github.event.release.tag_name }}
-          DOWNLOAD_URL: ${{ github.event_name == 'push' && format('https://raw.githubusercontent.com/{0}/altstore-builds/GelecekBilimde-AltStore.ipa?run={1}', github.repository, github.run_number) || '' }}
-          NOTES: ${{ github.event_name == 'push' && format('Deneme sürümü ({0}): {1}', github.ref_name, github.event.head_commit.message) || github.event.release.body }}
+          DOWNLOAD_URL: "${{ github.event_name == 'push' && format('https://raw.githubusercontent.com/{0}/altstore-builds/GelecekBilimde-AltStore.ipa?run={1}', github.repository, github.run_number) || '' }}"
+          NOTES: "${{ github.event_name == 'push' && format('Deneme sürümü ({0}): {1}', github.ref_name, github.event.head_commit.message) || github.event.release.body }}"
           VERSION: ${{ steps.ipa.outputs.version }}
           BUILD: ${{ steps.ipa.outputs.build }}
           BUNDLE: ${{ steps.ipa.outputs.bundle }}
