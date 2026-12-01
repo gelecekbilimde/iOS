@@ -29,7 +29,9 @@ struct SettingsView: View {
     @State private var message: String?
     @State private var showsCrashLog = false
     @State private var autoBackup = AutoBackup.isEnabled()
-    @State private var pickingBackupFolder = false
+    /// Tek bir fileImporter hem Geri yükle hem de otomatik yedek klasörü için kullanılır: aynı ekranda
+    /// ikinci bir fileImporter (özellikle List satırına bağlı olan) iOS'ta açılmıyor.
+    @State private var importsBackupFolder = false
     @State private var autoBackupStatus = SettingsView.currentAutoBackupStatus()
 
     private var sourceNames: [String] { RssSources.current().map(\.name) }
@@ -161,6 +163,7 @@ struct SettingsView: View {
                     }
                     .accessibilityIdentifier("setting_backup")
                     Button {
+                        importsBackupFolder = false
                         importing = true
                     } label: {
                         SettingRow(title: "Geri yükle", systemImage: "arrow.down.doc",
@@ -169,7 +172,8 @@ struct SettingsView: View {
                     .accessibilityIdentifier("setting_restore")
                     Toggle(isOn: Binding(get: { autoBackup }, set: { enabled in
                         if enabled {
-                            pickingBackupFolder = true
+                            importsBackupFolder = true
+                            importing = true
                         } else {
                             AutoBackup.disable()
                             autoBackup = false
@@ -182,14 +186,6 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("setting_auto_backup")
-                    // Geri yükle'nin fileImporter'ı ile çakışmasın diye klasör seçici bu satıra bağlı.
-                    .fileImporter(isPresented: $pickingBackupFolder, allowedContentTypes: [.folder]) { result in
-                        guard case .success(let folder) = result else { return }
-                        autoBackup = true
-                        if !AutoBackup.enable(folder: folder) { message = "Bu klasöre yedek yazılamadı. Başka bir klasör seç." }
-                        autoBackupStatus = Self.currentAutoBackupStatus()
-                        autoBackup = AutoBackup.isEnabled()
-                    }
                     if autoBackup {
                         Button {
                             message = AutoBackup.runNow() ? "Yedek yazıldı." : "Yedek yazılamadı. Klasörü yeniden seç."
@@ -234,7 +230,16 @@ struct SettingsView: View {
                 if case .success = result { message = "Yedek kaydedildi." }
                 else if case .failure = result { message = "Yedek kaydedilemedi." }
             }
-            .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .data]) { result in
+            .fileImporter(isPresented: $importing,
+                          allowedContentTypes: importsBackupFolder ? [.folder] : [.json, .data]) { result in
+                if importsBackupFolder {
+                    importsBackupFolder = false
+                    guard case .success(let folder) = result else { return }
+                    if !AutoBackup.enable(folder: folder) { message = "Bu klasöre yedek yazılamadı. Başka bir klasör seç." }
+                    autoBackupStatus = Self.currentAutoBackupStatus()
+                    autoBackup = AutoBackup.isEnabled()
+                    return
+                }
                 guard case .success(let url) = result else { return }
                 let access = url.startAccessingSecurityScopedResource()
                 defer { if access { url.stopAccessingSecurityScopedResource() } }
