@@ -389,8 +389,10 @@ private struct FeedCard: View {
 
 /// Akış öğesinin okuma sayfası: serif başlık, yazarlar, künye, kaynağın akışta paylaştığı metin
 /// (arXiv'de özetin tamamı, bazı dergilerde yazının tamamı) ve kaynağa giden düğmeler.
-private struct FeedDetailView: View {
+/// Akış içeriğinin okuma sayfası (Akış ve Kaydedilenler > Akış).
+struct FeedDetailView: View {
     let item: FeedItem
+    @State private var isSaved = false
     @State private var showsSource = false
     @State private var pdf: DownloadedPDF?
     @State private var isDownloading = false
@@ -498,9 +500,6 @@ private struct FeedDetailView: View {
                     .disabled(isDownloading)
                     .accessibilityIdentifier("feed_download_button")
 
-                    Text(isDownloaded ? "Cihazında kayıtlı; çevrim dışı da açılır." : "Bir kez indirilir, çevrim dışı da açılır.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
 
                     if isDownloaded {
                         Button("İndirileni sil", role: .destructive) {
@@ -532,6 +531,17 @@ private struct FeedDetailView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                // Sonra oku: Kaydedilenler > Akış'ta listelenir (Android 3.4.1 ile aynı).
+                Button {
+                    isSaved = ReadingList.toggle(item)
+                    if isSaved { InterestModel.shared.noteSaved(item) }
+                } label: {
+                    Image(systemName: isSaved ? "bookmark.fill" : "bookmark")
+                }
+                .accessibilityLabel(isSaved ? "Kaydedilenlerden çıkar" : "Sonra oku")
+                .accessibilityIdentifier("feed_save_button")
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 ShareLink(item: item.url, subject: Text(item.title)) { Image(systemName: "square.and.arrow.up") }
                     .accessibilityLabel("Paylaş")
@@ -566,6 +576,7 @@ private struct FeedDetailView: View {
         }
         .onAppear {
             isDownloaded = PaperStore.isDownloaded(item)
+            isSaved = ReadingList.isSaved(item)
             // Açılan içerik: "Sana göre" için zayıf olumlu işaret (aynı içerik bir kez sayılır).
             InterestModel.shared.noteOpened(item)
             if risFile == nil { risFile = RisWriter.file([item], name: item.paperInfo ?? item.title) }

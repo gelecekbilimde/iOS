@@ -62,7 +62,7 @@ enum PaperStore {
         guard (response as? HTTPURLResponse)?.statusCode == 200,
               data.prefix(5) == Data("%PDF-".utf8) else { throw URLError(.cannotDecodeContentData) }
         try data.write(to: target, options: .atomic)
-        if let meta = try? JSONEncoder().encode(StoredPaper(item: item)) { try? meta.write(to: metaFile(for: item)) }
+        if let meta = try? JSONEncoder().encode(StoredFeedItem(item: item)) { try? meta.write(to: metaFile(for: item)) }
         return target
     }
 
@@ -77,37 +77,12 @@ enum PaperStore {
             at: directory, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
         return files.filter { $0.pathExtension == "json" }
             .sorted { modified($0) > modified($1) }
-            .compactMap { try? JSONDecoder().decode(StoredPaper.self, from: Data(contentsOf: $0)).item }
+            .compactMap { try? JSONDecoder().decode(StoredFeedItem.self, from: Data(contentsOf: $0)).item }
             .filter { isDownloaded($0) }
     }
 
     private static func modified(_ url: URL) -> Date {
         (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-    }
-
-    /// FeedItem yalnızca Decodable (backend modeli); diskte saklamak için sade bir kopya.
-    private struct StoredPaper: Codable {
-        let id, title, type, language, category: String
-        let summary, categoryLabel, sourceName, author, authors, content, paperInfo, comment: String?
-        let url: URL
-        let publishedAt: Date
-        let tags: [String]?
-
-        init(item: FeedItem) {
-            id = item.id; title = item.title; type = item.type.rawValue; language = item.language
-            category = item.category; summary = item.summary; categoryLabel = item.categoryLabel
-            sourceName = item.sourceName; author = item.author; authors = item.authors; content = item.content
-            paperInfo = item.paperInfo; comment = item.comment; url = item.url; publishedAt = item.publishedAt
-            tags = item.tags
-        }
-
-        var item: FeedItem {
-            FeedItem(id: id, type: FeedItemType(rawValue: type) ?? .paper, title: title, summary: summary, url: url,
-                     imageUrl: nil, language: language, category: category, categoryLabel: categoryLabel,
-                     sourceName: sourceName, publishedAt: publishedAt, eventStartAt: nil, eventEndAt: nil,
-                     eventCity: nil, online: nil, author: author, notice: nil, authors: authors, content: content,
-                     paperInfo: paperInfo, comment: comment, tags: tags)
-        }
     }
 }
 

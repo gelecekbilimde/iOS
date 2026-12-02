@@ -75,13 +75,10 @@ struct SettingsView: View {
                     .accessibilityIdentifier("setting_dergipark")
 
                     NavigationLink {
-                        MultiSelectView(title: "arXiv alanları",
-                                        options: ArxivFields.all.map { SelectOption(id: $0.code, label: "\($0.label) · \($0.code)") },
-                                        selected: Binding(get: { arxivFields }, set: { picked in
-                                            arxivFields = picked
-                                            ArxivFields.setSelected(picked)
-                                        }),
-                                        footer: "Seçim yoksa varsayılan alanlar gösterilir. Seçtiğin alanlar yeni yayın bildirimlerini de belirler.")
+                        ArxivFieldsView(selected: Binding(get: { arxivFields }, set: { picked in
+                            arxivFields = picked
+                            ArxivFields.setSelected(picked)
+                        }))
                     } label: {
                         SettingRow(title: "arXiv alanları", systemImage: "atom", summary: arxivSummary)
                     }
@@ -296,8 +293,9 @@ struct SettingsView: View {
     }
 
     private var arxivSummary: String {
-        let labels = ArxivFields.all.filter { arxivFields.contains($0.code) }.map(\.label)
-        return labels.isEmpty ? "Varsayılan: uzay, kuantum, biyoloji, yapay zekâ, matematik" : labels.joined(separator: ", ")
+        let codes = ArxivFields.all.filter { arxivFields.contains($0.code) }.map(\.code)
+        return codes.isEmpty ? "Varsayılan: uzay, kuantum, biyoloji, yapay zekâ, matematik"
+            : "\(codes.count) alan: " + codes.joined(separator: ", ")
     }
 
     private var topicsSummary: String {
