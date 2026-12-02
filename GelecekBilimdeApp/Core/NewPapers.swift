@@ -67,12 +67,8 @@ enum NewPapers {
         guard ArxivFields.notify() else { return true }
         let wantedSources = ArxivFields.notifySources()
         let wantedTopics = ArxivFields.notifyTopics()
-        let sources = ArxivFields.paperSources().map { source -> RssSource in
-            guard source.categoryFromSource else { return source }
-            return RssSource(name: source.name, url: ArxivFields.feedURL(maxResults: maxEntries), language: source.language,
-                             type: source.type, defaultCategory: source.defaultCategory, categoryFromSource: true,
-                             fallbackURL: source.fallbackURL)
-        }.filter { wantedSources.isEmpty || wantedSources.contains($0.name) }
+        // arXiv: seçili alanların RSS'i; güncellenen eski yayınlar atlanır, alanlar dengeli karışır (ArxivFields.pick).
+        let sources = ArxivFields.paperSources().filter { wantedSources.isEmpty || wantedSources.contains($0.name) }
         guard !sources.isEmpty else { return true }
 
         let session = URLSession(configuration: .ephemeral)

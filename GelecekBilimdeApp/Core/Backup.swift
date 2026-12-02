@@ -22,7 +22,7 @@ enum BackupManager {
         FeedQuery.excludedSourcesKey,
         DergiPark.disabledKey, DergiPark.customKey,
         ArxivFields.fieldsKey, ArxivFields.notifyKey, ArxivFields.notifySourcesKey, ArxivFields.notifyTopicsKey,
-        AppTheme.storageKey, "readerSettings",
+        AppTheme.storageKey, "readerSettings", ReadingList.key,
         "notifications.hasChosen", "notifications.newVideos", "notifications.liveStreams", "notifications.newArticles"
     ]
 

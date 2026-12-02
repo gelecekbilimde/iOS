@@ -345,6 +345,14 @@ final class InterestModel {
         }
     }
 
+    /// "Sonra oku"ya kaydetmek, indirmek kadar güçlü bir işaret (Android ile aynı ağırlık).
+    func noteSaved(_ item: FeedItem) {
+        locked {
+            engine.learn(text(item), authors: authors(item), category: item.category, weight: InterestEngine.downloadWeight)
+            save()
+        }
+    }
+
     func importLibrary(_ text: String) -> Int {
         locked {
             let count = engine.importLibrary(BibParser.parse(text))

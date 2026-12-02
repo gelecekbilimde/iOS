@@ -138,48 +138,123 @@ enum DergiPark {
 /// Takip edilebilen arXiv alanları ve kullanıcının seçimi. Seçim hem Akış'taki arXiv içeriğini hem bildirimleri belirler.
 enum ArxivFields {
 
+    /// `topic`: aramada eşleşen alt başlık, ör. Fizik içindeki "Astronomi".
     struct Field: Hashable, Identifiable {
         let code: String
         let label: String
+        var group: String = ""
+        var topic: String = ""
         var id: String { code }
+        /// Listede ve özette: "Gök adaları · astro-ph.GA"
+        var display: String { "\(label) · \(code)" }
     }
 
+    struct Group: Identifiable {
+        let name: String
+        let fields: [Field]
+        var id: String { name }
+
+        /// Grup başlığının sağı: seçim yoksa alan sayısı, varsa "N seçili".
+        func summary(_ selected: Set<String>) -> String {
+            let count = fields.filter { selected.contains($0.code) }.count
+            return count == 0 ? "\(fields.count) alan" : "\(count) seçili"
+        }
+    }
+
+    private static let physics = "Fizik", bio = "Biyoloji", cs = "Bilgisayar bilimi", math = "Matematik",
+                       stat = "İstatistik", eng = "Mühendislik", econ = "Ekonomi ve finans"
+
+    /// Android'deki ArxivFields.ALL ile aynı liste ve sıra.
     static let all: [Field] = [
-        Field(code: "astro-ph.GA", label: "Gök adaları"),
-        Field(code: "astro-ph.CO", label: "Kozmoloji"),
-        Field(code: "astro-ph.EP", label: "Gezegenler ve ötegezegenler"),
-        Field(code: "astro-ph.SR", label: "Güneş ve yıldızlar"),
-        Field(code: "astro-ph.HE", label: "Yüksek enerji astrofiziği"),
-        Field(code: "astro-ph.IM", label: "Astronomi araç ve yöntemleri"),
-        Field(code: "gr-qc", label: "Genel görelilik ve kütleçekim"),
-        Field(code: "quant-ph", label: "Kuantum fiziği"),
-        Field(code: "hep-ph", label: "Parçacık fiziği (fenomenoloji)"),
-        Field(code: "hep-th", label: "Parçacık fiziği (kuram)"),
-        Field(code: "hep-ex", label: "Parçacık fiziği (deney)"),
-        Field(code: "nucl-th", label: "Çekirdek fiziği"),
-        Field(code: "cond-mat.supr-con", label: "Süperiletkenlik"),
-        Field(code: "cond-mat.mtrl-sci", label: "Malzeme bilimi"),
-        Field(code: "physics.pop-ph", label: "Popüler fizik"),
-        Field(code: "physics.ao-ph", label: "Atmosfer ve okyanus fiziği"),
-        Field(code: "physics.geo-ph", label: "Yer fiziği"),
-        Field(code: "physics.bio-ph", label: "Biyofizik"),
-        Field(code: "physics.chem-ph", label: "Kimyasal fizik"),
-        Field(code: "q-bio.NC", label: "Nörobilim"),
-        Field(code: "q-bio.PE", label: "Evrim ve popülasyonlar"),
-        Field(code: "q-bio.GN", label: "Genomik"),
-        Field(code: "q-bio.BM", label: "Biyomoleküller"),
-        Field(code: "cs.AI", label: "Yapay zekâ"),
-        Field(code: "cs.LG", label: "Makine öğrenmesi"),
-        Field(code: "cs.CL", label: "Dil işleme"),
-        Field(code: "cs.CV", label: "Bilgisayarlı görü"),
-        Field(code: "cs.RO", label: "Robotik"),
-        Field(code: "cs.CR", label: "Güvenlik ve kriptografi"),
-        Field(code: "math.HO", label: "Matematik tarihi ve genel"),
-        Field(code: "math.NT", label: "Sayılar teorisi"),
-        Field(code: "math.PR", label: "Olasılık"),
-        Field(code: "stat.ML", label: "İstatistiksel öğrenme"),
-        Field(code: "econ.GN", label: "Ekonomi")
+        Field(code: "astro-ph.GA", label: "Gök adaları", group: physics, topic: "Astronomi"),
+        Field(code: "astro-ph.CO", label: "Kozmoloji", group: physics, topic: "Astronomi"),
+        Field(code: "astro-ph.EP", label: "Gezegenler ve ötegezegenler", group: physics, topic: "Astronomi"),
+        Field(code: "astro-ph.SR", label: "Güneş ve yıldızlar", group: physics, topic: "Astronomi"),
+        Field(code: "astro-ph.HE", label: "Yüksek enerji astrofiziği", group: physics, topic: "Astronomi"),
+        Field(code: "astro-ph.IM", label: "Astronomi araç ve yöntemleri", group: physics, topic: "Astronomi"),
+        Field(code: "gr-qc", label: "Genel görelilik ve kütleçekim", group: physics),
+        Field(code: "quant-ph", label: "Kuantum fiziği", group: physics),
+        Field(code: "hep-ph", label: "Parçacık fiziği (fenomenoloji)", group: physics),
+        Field(code: "hep-th", label: "Parçacık fiziği (kuram)", group: physics),
+        Field(code: "hep-ex", label: "Parçacık fiziği (deney)", group: physics),
+        Field(code: "hep-lat", label: "Örgü alan kuramı", group: physics),
+        Field(code: "nucl-th", label: "Çekirdek fiziği (kuram)", group: physics),
+        Field(code: "nucl-ex", label: "Çekirdek fiziği (deney)", group: physics),
+        Field(code: "cond-mat.supr-con", label: "Süperiletkenlik", group: physics),
+        Field(code: "cond-mat.mtrl-sci", label: "Malzeme bilimi", group: physics),
+        Field(code: "cond-mat.soft", label: "Yumuşak madde", group: physics),
+        Field(code: "cond-mat.stat-mech", label: "İstatistik mekanik", group: physics),
+        Field(code: "physics.optics", label: "Optik ve fotonik", group: physics),
+        Field(code: "physics.plasm-ph", label: "Plazma ve füzyon", group: physics),
+        Field(code: "physics.atom-ph", label: "Atom ve molekül fiziği", group: physics),
+        Field(code: "physics.flu-dyn", label: "Akışkanlar dinamiği", group: physics),
+        Field(code: "physics.pop-ph", label: "Popüler fizik", group: physics),
+        Field(code: "physics.ao-ph", label: "Atmosfer ve okyanus fiziği", group: physics),
+        Field(code: "physics.geo-ph", label: "Yer fiziği", group: physics),
+        Field(code: "physics.bio-ph", label: "Biyofizik", group: physics),
+        Field(code: "physics.chem-ph", label: "Kimyasal fizik", group: physics),
+        Field(code: "physics.med-ph", label: "Tıp fiziği", group: physics),
+        Field(code: "physics.hist-ph", label: "Fizik tarihi ve felsefesi", group: physics),
+        Field(code: "math-ph", label: "Matematiksel fizik", group: physics),
+        Field(code: "q-bio.NC", label: "Nörobilim", group: bio),
+        Field(code: "q-bio.PE", label: "Evrim ve popülasyonlar", group: bio),
+        Field(code: "q-bio.GN", label: "Genomik", group: bio),
+        Field(code: "q-bio.BM", label: "Biyomoleküller", group: bio),
+        Field(code: "q-bio.CB", label: "Hücre biyolojisi", group: bio),
+        Field(code: "q-bio.QM", label: "Biyolojide nicel yöntemler", group: bio),
+        Field(code: "cs.AI", label: "Yapay zekâ", group: cs),
+        Field(code: "cs.LG", label: "Makine öğrenmesi", group: cs),
+        Field(code: "cs.CL", label: "Dil işleme", group: cs),
+        Field(code: "cs.CV", label: "Bilgisayarlı görü", group: cs),
+        Field(code: "cs.RO", label: "Robotik", group: cs),
+        Field(code: "cs.CR", label: "Güvenlik ve kriptografi", group: cs),
+        Field(code: "cs.HC", label: "İnsan-bilgisayar etkileşimi", group: cs),
+        Field(code: "cs.NE", label: "Sinir ağları ve evrimsel hesaplama", group: cs),
+        Field(code: "cs.CY", label: "Bilgisayar ve toplum", group: cs),
+        Field(code: "math.HO", label: "Matematik tarihi ve genel", group: math),
+        Field(code: "math.NT", label: "Sayılar teorisi", group: math),
+        Field(code: "math.PR", label: "Olasılık", group: math),
+        Field(code: "math.CO", label: "Kombinatorik", group: math),
+        Field(code: "math.AG", label: "Cebirsel geometri", group: math),
+        Field(code: "math.DS", label: "Dinamik sistemler", group: math),
+        Field(code: "math.NA", label: "Sayısal analiz", group: math),
+        Field(code: "stat.ML", label: "İstatistiksel öğrenme", group: stat),
+        Field(code: "stat.AP", label: "Uygulamalı istatistik", group: stat),
+        Field(code: "stat.ME", label: "İstatistik yöntemleri", group: stat),
+        Field(code: "eess.SP", label: "Sinyal işleme", group: eng),
+        Field(code: "eess.SY", label: "Sistemler ve kontrol", group: eng),
+        Field(code: "eess.IV", label: "Görüntü ve video işleme", group: eng),
+        Field(code: "eess.AS", label: "Ses ve konuşma işleme", group: eng),
+        Field(code: "econ.GN", label: "Ekonomi", group: econ),
+        Field(code: "econ.EM", label: "Ekonometri", group: econ),
+        Field(code: "q-fin.GN", label: "Finans", group: econ)
     ]
+
+    /// Ayarlar > arXiv alanları ekranındaki gruplar (listedeki sırayla).
+    static func groups() -> [Group] {
+        var order: [String] = []
+        var byName: [String: [Field]] = [:]
+        for field in all {
+            if byName[field.group] == nil { order.append(field.group) }
+            byName[field.group, default: []].append(field)
+        }
+        return order.map { Group(name: $0, fields: byName[$0] ?? []) }
+    }
+
+    private static let turkish = Locale(identifier: "tr_TR")
+
+    /// Ad, kod ya da grup adında arar; boş sorguda tüm gruplar. Eşleşmeyen gruplar çıkar.
+    static func search(_ query: String) -> [Group] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(with: turkish)
+        guard !q.isEmpty else { return groups() }
+        return groups().compactMap { group in
+            let fields = group.name.lowercased(with: turkish).contains(q) ? group.fields : group.fields.filter {
+                $0.label.lowercased(with: turkish).contains(q) || $0.code.lowercased(with: turkish).contains(q)
+                    || $0.topic.lowercased(with: turkish).contains(q)
+            }
+            return fields.isEmpty ? nil : Group(name: group.name, fields: fields)
+        }
+    }
 
     static let fieldsKey = "arxiv.fields"
     static let notifyKey = "arxiv.notify"
@@ -226,24 +301,47 @@ enum ArxivFields {
 
     static func setNotifyTopics(_ topics: Set<String>) { defaults.set(Array(topics), forKey: notifyTopicsKey) }
 
-    /// Seçilen alanlardaki son yayınlar için arXiv API adresi; seçim yoksa varsayılan alanlar.
-    static func feedURL(maxResults: Int = 40) -> String { feedURL(selected(), maxResults: maxResults) }
+    /// Seçilen alanların arXiv günlük duyuru akışı (RSS); seçim yoksa varsayılan alanlar.
+    static func feedURL() -> String { feedURL(selected()) }
 
-    static func feedURL(_ codes: Set<String>, maxResults: Int = 40) -> String {
-        let known = all.map(\.code).filter { codes.contains($0) }
-        guard !known.isEmpty else {
-            return RssSources.arxivURL.replacingOccurrences(of: "max_results=40", with: "max_results=\(maxResults)")
-        }
-        return "https://export.arxiv.org/api/query?search_query=" + known.map { "cat:\($0)" }.joined(separator: "+OR+")
-            + "&sortBy=submittedDate&sortOrder=descending&max_results=\(maxResults)"
+    static func feedURL(_ codes: Set<String>) -> String {
+        let known = all.map(\.code).filter { codes.contains($0) }.sorted()
+        guard !known.isEmpty else { return RssSources.arxivURL }
+        return "https://rss.arxiv.org/rss/" + known.joined(separator: "+")
     }
 
-    /// Seçilen alanlardaki günlük yayınlar için arXiv RSS adresi (API 403/zaman aşımı verdiğinde yedek).
-    static func rssURL() -> String { rssURL(selected()) }
+    /// arXiv API (Atom): RSS boşsa (hafta sonu) ve cihazda son liste de yoksa son yedek.
+    static func apiURL(maxResults: Int = 40) -> String { apiURL(selected(), maxResults: maxResults) }
 
-    static func rssURL(_ codes: Set<String>) -> String {
-        let known = all.map(\.code).filter { codes.contains($0) }
-        guard !known.isEmpty else { return RssSources.arxivRssURL }
-        return "https://rss.arxiv.org/rss/" + known.joined(separator: "+")
+    static func apiURL(_ codes: Set<String>, maxResults: Int = 40) -> String {
+        let known = all.map(\.code).filter { codes.contains($0) }.sorted()
+        let query = known.isEmpty ? "cat:astro-ph*+OR+cat:quant-ph+OR+cat:q-bio*+OR+cat:cs.AI+OR+cat:math.HO"
+            : known.map { "cat:\($0)" }.joined(separator: "+OR+")
+        return "https://export.arxiv.org/api/query?search_query=\(query)&sortBy=submittedDate&sortOrder=descending&max_results=\(maxResults)"
+    }
+
+    /// RSS bir günde yüzlerce kayıt verebilir: bu kadarı okunur, sonra `pick` ile seçilir.
+    static let maxParse = 400
+
+    /// Akışa/bildirime alınacak kayıtlar: güncellenen eski yayınlar ("replace", "replace-cross") atlanır;
+    /// kalanlar ana alanlarına göre sırayla karıştırılır (yoğun bir alan, ör. astro-ph, diğerlerini bastırmasın).
+    static func pick(_ entries: [RssEntry], max: Int) -> [RssEntry] {
+        let fresh = entries.filter { !($0.announceType?.hasPrefix("replace") ?? false) }
+        var order: [String] = []
+        var groups: [String: [RssEntry]] = [:]
+        for entry in fresh {
+            let key = entry.categories.first ?? ""
+            if groups[key] == nil { order.append(key) }
+            groups[key, default: []].append(entry)
+        }
+        var result: [RssEntry] = []
+        var index = 0
+        while result.count < max, order.contains(where: { index < groups[$0]!.count }) {
+            for key in order where index < groups[key]!.count && result.count < max {
+                result.append(groups[key]![index])
+            }
+            index += 1
+        }
+        return result
     }
 }

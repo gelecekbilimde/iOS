@@ -400,4 +400,74 @@ final class GelecekBilimdeAppUITests: XCTestCase {
         XCTAssertTrue(tags.label.hasPrefix("Etiketler: "), "Etiket satırı okunmuyor: \(tags.label)")
         screenshot("arXiv etiketleri")
     }
+
+    func testFeedItemCanBeSavedForLater() {
+        // Sonra oku (Android 3.4.1 ile aynı): okuma sayfasında kaydedilen içerik Kaydedilenler > Akış'ta görünür.
+        launch()
+        openTab("Akış")
+        let news = app.buttons["Haber"]
+        waitFor(news, "Haber filtresi yok")
+        news.tap()
+        let title = element("feed_title")
+        waitFor(title, timeout: 60, "Akış kartları yüklenmedi")
+        let text = title.label
+        title.tap()
+        waitFor(element("feed_detail_title"), "Okuma sayfası açılmadı")
+        let save = element("feed_save_button")
+        waitFor(save, "Sonra oku düğmesi yok")
+        XCTAssertEqual(save.label, "Sonra oku", "İçerik baştan kayıtlı görünüyor")
+        save.tap()
+        XCTAssertEqual(save.label, "Kaydedilenlerden çıkar", "Kaydet düğmesi durumu değişmedi")
+        screenshot("Sonra oku")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        openTab("Kaydedilenler")
+        let feedPart = app.segmentedControls.buttons["Akış"]
+        waitFor(feedPart, "Kaydedilenler'de Akış bölümü yok")
+        feedPart.tap()
+        let saved = element("saved_feed_title")
+        waitFor(saved, "Kaydedilen içerik Kaydedilenler > Akış'ta görünmedi")
+        XCTAssertEqual(saved.label, text, "Kaydedilenler'deki başlık farklı")
+        screenshot("Kaydedilenler > Akış")
+        saved.tap()
+        let detailTitle = element("feed_detail_title")
+        waitFor(detailTitle, "Kaydedilen içerik açılmadı")
+        XCTAssertEqual(detailTitle.label, text, "Okuma sayfasında başlık farklı")
+        element("feed_save_button").tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        waitFor(element("saved_feed_empty"), "Kaydedilenlerden çıkarılan içerik listede kaldı")
+    }
+
+    func testArxivFieldsGroupedAndSearchable() {
+        launch()
+        let gear = element("settings_button")
+        waitFor(gear, "Ayarlar (dişli) düğmesi yok")
+        gear.tap()
+        element("setting_arxiv").tap()
+        waitFor(app.navigationBars["arXiv alanları"], "arXiv alanları açılmadı")
+        waitFor(element("arxiv_group_Fizik"), "Fizik grubu yok")
+        let galaxies = app.buttons["Gök adaları · astro-ph.GA"]
+        waitFor(galaxies, "Astronomi alanları Fizik grubunda değil")
+        screenshot("arXiv alanları gruplu")
+
+        // Konu adıyla arama: "Astronomi" Fizik içindeki astro-ph alanlarını bulur, diğerlerini gizler.
+        let search = app.searchFields.firstMatch
+        waitFor(search, "Arama alanı yok")
+        search.tap()
+        search.typeText("Astronomi")
+        waitFor(galaxies, "Aramada Gök adaları çıkmadı")
+        XCTAssertFalse(app.buttons["Yapay zekâ · cs.AI"].exists, "Arama eşleşmeyen alanları gizlemedi")
+        // Kodla arama.
+        search.buttons.firstMatch.tap()
+        search.typeText("cs.AI")
+        waitFor(app.buttons["Yapay zekâ · cs.AI"], "Kodla aramada cs.AI çıkmadı")
+        app.buttons["Yapay zekâ · cs.AI"].tap()
+        waitFor(element("arxiv_selected"), "Seçilen alan üstte görünmedi")
+        let group = element("arxiv_group_Bilgisayar bilimi")
+        waitFor(group, "Bilgisayar bilimi grubu yok")
+        XCTAssertTrue(group.label.contains("1 seçili"), "Grup özeti seçimi göstermiyor: \(group.label)")
+        screenshot("arXiv arama ve seçim")
+        app.buttons["Tümünü kaldır"].tap()
+        XCTAssertFalse(element("arxiv_selected").exists, "Tümünü kaldır seçimi temizlemedi")
+    }
 }

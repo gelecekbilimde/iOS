@@ -17,7 +17,7 @@ struct RssSource {
     let defaultCategory: RssCategory
     /// arXiv gibi kendi konu sınıflandırması güvenilir kaynaklar: konu anahtar kelimelerden değil, kaynaktan gelir.
     var categoryFromSource = false
-    /// Birincil adres erişilemezse (ör. arXiv API 403 ya da zaman aşımı) denenecek yedek akış adresi.
+    /// Birincil adres boş dönerse ya da erişilemezse denenecek yedek akış adresi (arXiv: API).
     var fallbackURL: String? = nil
 }
 
@@ -25,13 +25,9 @@ enum RssSources {
 
     static let youtubeFeedURL = "https://www.youtube.com/feeds/videos.xml?channel_id=UC03cpKIZShIWoSBhfVE5bog"
 
-    /// arXiv API (Atom): uzay, kuantum fiziği, biyoloji, yapay zekâ ve genel matematik. Tek istek.
-    static let arxivURL = "https://export.arxiv.org/api/query?search_query="
-        + "cat:astro-ph*+OR+cat:quant-ph+OR+cat:q-bio*+OR+cat:cs.AI+OR+cat:math.HO"
-        + "&sortBy=submittedDate&sortOrder=descending&max_results=40"
-
-    /// arXiv günlük RSS akışı: API'nin 403 ya da zaman aşımı verdiği durumlarda yedek (hafta sonu boş dönebilir).
-    static let arxivRssURL = "https://rss.arxiv.org/rss/astro-ph+quant-ph+q-bio+cs.AI+math.HO"
+    /// arXiv günlük duyuru akışı (RSS; Android ile aynı): uzay, kuantum fiziği, biyoloji, yapay zekâ ve
+    /// genel matematik. API sık sık 403/zaman aşımı veriyordu; RSS boşsa son liste, o da yoksa API denenir.
+    static let arxivURL = "https://rss.arxiv.org/rss/astro-ph+quant-ph+q-bio+cs.AI+math.HO"
 
     /// Dili yayının metninden belirlenen kaynaklar (DergiPark'ta Türkçe ve İngilizce yayın var).
     static let languageAuto = "auto"
@@ -39,7 +35,7 @@ enum RssSources {
     /// Akış kaynakları: yerleşik liste (arXiv adresi seçilen alanlara göre) ve seçili DergiPark dergileri.
     static func current() -> [RssSource] {
         let arxiv = ArxivFields.feedURL()
-        let arxivFallback = ArxivFields.rssURL()
+        let arxivFallback = ArxivFields.apiURL()
         return all.map { source in
             guard source.categoryFromSource else { return source }
             return RssSource(name: source.name, url: arxiv, language: source.language, type: source.type,
@@ -85,7 +81,7 @@ enum RssSources {
         // Bilimsel yayın
         .init(name: "Nature", url: "https://www.nature.com/nature.rss", language: "en", type: .paper, defaultCategory: .general),
         .init(name: "arXiv", url: arxivURL, language: "en", type: .paper, defaultCategory: .general,
-              categoryFromSource: true, fallbackURL: arxivRssURL),
+              categoryFromSource: true, fallbackURL: ArxivFields.apiURL([])),
         .init(name: "bioRxiv", url: "https://connect.biorxiv.org/biorxiv_xml.php?subject=all", language: "en", type: .paper, defaultCategory: .biology),
         .init(name: "medRxiv", url: "https://connect.medrxiv.org/medrxiv_xml.php?subject=all", language: "en", type: .paper, defaultCategory: .health)
     ]
@@ -286,6 +282,8 @@ struct RssEntry {
     var content: String?
     /// arXiv <arxiv:comment>: "Accepted for publication in …. 18 pages, 7 figures"
     var comment: String?
+    /// arXiv RSS <arxiv:announce_type>: new, cross, replace, replace-cross
+    var announceType: String?
 }
 
 /// Bağımlılıksız, hataya dayanıklı RSS/Atom ayrıştırıcı.
@@ -387,6 +385,8 @@ final class RssParser: NSObject, XMLParserDelegate {
         case "arxiv:comment":
             let comment = RssText.clean(value)
             if !comment.isEmpty { entry.comment = comment }
+        case "arxiv:announce_type":
+            if !value.isEmpty { entry.announceType = value.lowercased() }
         case "category":
             if !value.isEmpty { entry.categories.append(value) }
         case "author" where !isAtom:
@@ -580,6 +580,9 @@ actor RssFeedRepository {
     }
 
     static func fetch(_ source: RssSource, session: URLSession, maxEntries: Int = maxItemsPerSource) async throws -> [FeedItem] {
+        if source.categoryFromSource {
+            return try await fetchArxiv(source, session: session, limit: maxEntries == maxItemsPerSource ? maxArxivItems : maxEntries)
+        }
         let primaryTimeout: TimeInterval = source.fallbackURL != nil ? 20 : 15
         do {
             let items = try await fetchURL(source.url, source: source, session: session, timeout: primaryTimeout, maxEntries: maxEntries)
@@ -591,9 +594,38 @@ actor RssFeedRepository {
         return try await fetchURL(fallback, source: source, session: session, timeout: 15, maxEntries: maxEntries)
     }
 
-    private static func fetchURL(_ urlString: String, source: RssSource, session: URLSession,
-                                 timeout: TimeInterval, maxEntries: Int) async throws -> [FeedItem] {
-        guard let url = URL(string: urlString) else { return [] }
+    private static let maxArxivItems = 40
+
+    /// arXiv günlük akışı (Android 3.4.1 ile aynı): dolu yanıt cihaza kaydedilir; akış boşsa (hafta sonu) ya da
+    /// istek düşerse aynı alan seçimine ait son liste gösterilir. O da yoksa arXiv API'si denenir.
+    private static func fetchArxiv(_ source: RssSource, session: URLSession, limit: Int) async throws -> [FeedItem] {
+        func items(_ data: Data) -> [FeedItem] {
+            ArxivFields.pick(RssParser.parse(data, limit: ArxivFields.maxParse), max: limit).compactMap { toItem(source, $0) }
+        }
+        var failure: Error?
+        do {
+            let data = try await download(source.url, session: session, timeout: 30)
+            let fresh = items(data)
+            if !fresh.isEmpty {
+                ArxivCache.save(url: source.url, data: data)
+                return fresh
+            }
+        } catch {
+            failure = error
+        }
+        if let data = ArxivCache.load(url: source.url) {
+            let cached = items(data)
+            if !cached.isEmpty { return cached }
+        }
+        if let api = source.fallbackURL, !Task.isCancelled {
+            return try await fetchURL(api, source: source, session: session, timeout: 20, maxEntries: limit)
+        }
+        if let failure { throw failure }
+        return []
+    }
+
+    private static func download(_ urlString: String, session: URLSession, timeout: TimeInterval) async throws -> Data {
+        guard let url = URL(string: urlString) else { throw URLError(.badURL) }
         var request = URLRequest(url: url)
         request.timeoutInterval = timeout
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
@@ -603,6 +635,12 @@ actor RssFeedRepository {
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw URLError(.badServerResponse)
         }
+        return data
+    }
+
+    private static func fetchURL(_ urlString: String, source: RssSource, session: URLSession,
+                                 timeout: TimeInterval, maxEntries: Int) async throws -> [FeedItem] {
+        let data = try await download(urlString, session: session, timeout: timeout)
         return RssParser.parse(data, limit: maxEntries)
             .compactMap { toItem(source, $0) }
     }
@@ -661,5 +699,27 @@ actor RssFeedRepository {
         case 2: return "\(names[0]) ve \(names[1])"
         default: return (names[0].split(separator: " ").last.map(String.init) ?? names[0]) + " vd."
         }
+    }
+}
+
+/// Son başarılı arXiv RSS yanıtı. Günlük akış yalnızca duyuru günlerinde dolar (hafta sonları boş gelir);
+/// akış boşsa ya da istek düşerse aynı alan seçimine ait son liste gösterilir. Önbellek klasöründe: yedeğe girmez.
+enum ArxivCache {
+    private static var directory: URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("arxiv", isDirectory: true)
+    }
+    private static var body: URL { directory.appendingPathComponent("arxiv-son.xml") }
+    private static var key: URL { directory.appendingPathComponent("arxiv-son.url") }
+
+    static func save(url: String, data: Data) {
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try? data.write(to: body, options: .atomic)
+        try? Data(url.utf8).write(to: key, options: .atomic)
+    }
+
+    /// Yalnızca aynı adres (aynı alan seçimi) için kaydedilmiş yanıt; yoksa nil.
+    static func load(url: String) -> Data? {
+        guard let saved = try? String(contentsOf: key, encoding: .utf8), saved == url else { return nil }
+        return try? Data(contentsOf: body)
     }
 }
