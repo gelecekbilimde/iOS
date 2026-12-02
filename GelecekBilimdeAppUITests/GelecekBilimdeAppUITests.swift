@@ -311,25 +311,27 @@ final class GelecekBilimdeAppUITests: XCTestCase {
         screenshot("Otomatik yedekle")
 
         // Açınca klasör seçicisi açılır; vazgeçilirse kapalı kalır.
+        // CI simülatöründe sistem dosya seçicisinin (DocumentManager) ilk soğuk açılışı 15 sn'yi aşabilir.
         autoBackup.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         let cancel = app.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "Vazgeç", "İptal"])).firstMatch
-        if !cancel.waitForExistence(timeout: 15) {
+        if !cancel.waitForExistence(timeout: 45) {
             screenshot("Klasör seçicisi yok")
-            let buttons = app.buttons.allElementsBoundByIndex.prefix(40).map { "\($0.identifier)|\($0.label)" }
-            XCTFail("Klasör seçicisi açılmadı. Düğmeler: \(buttons.joined(separator: ", ")) | sayfa: \(app.sheets.count) \(app.navigationBars.allElementsBoundByIndex.map(\.identifier))")
+            XCTFail("Klasör seçicisi açılmadı (düğme: \(app.buttons.count), çubuk: \(app.navigationBars.count))")
             return
         }
         screenshot("Yedek klasörü seçicisi")
         cancel.tap()
-        waitFor(app.navigationBars["Ayarlar"], "Klasör seçicisi kapanmadı")
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 15), "Klasör seçicisi kapanmadı")
+        waitFor(app.navigationBars["Ayarlar"], "Ayarlar görünmedi")
         XCTAssertEqual(element("setting_auto_backup").value as? String, "0", "Klasör seçilmeden otomatik yedek açıldı")
 
         // Geri yükle'nin dosya seçicisi de hâlâ açılmalı (iki dosya seçici aynı ekranda).
         let restore = element("setting_restore")
         scrollTo(restore)
         restore.tap()
-        waitFor(cancel, "Geri yükle dosya seçicisi açılmadı")
+        waitFor(cancel, timeout: 30, "Geri yükle dosya seçicisi açılmadı")
         cancel.tap()
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 15), "Dosya seçicisi kapanmadı")
         waitFor(app.navigationBars["Ayarlar"], "Dosya seçicisi kapanmadı")
     }
 
