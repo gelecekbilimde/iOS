@@ -17,6 +17,8 @@ struct RssSource {
     let defaultCategory: RssCategory
     /// arXiv gibi kendi konu sınıflandırması güvenilir kaynaklar: konu anahtar kelimelerden değil, kaynaktan gelir.
     var categoryFromSource = false
+    /// Birincil adres erişilemezse (ör. arXiv API 403 ya da zaman aşımı) denenecek yedek akış adresi.
+    var fallbackURL: String? = nil
 }
 
 enum RssSources {
@@ -28,16 +30,21 @@ enum RssSources {
         + "cat:astro-ph*+OR+cat:quant-ph+OR+cat:q-bio*+OR+cat:cs.AI+OR+cat:math.HO"
         + "&sortBy=submittedDate&sortOrder=descending&max_results=40"
 
+    /// arXiv günlük RSS akışı: API'nin 403 ya da zaman aşımı verdiği durumlarda yedek (hafta sonu boş dönebilir).
+    static let arxivRssURL = "https://rss.arxiv.org/rss/astro-ph+quant-ph+q-bio+cs.AI+math.HO"
+
     /// Dili yayının metninden belirlenen kaynaklar (DergiPark'ta Türkçe ve İngilizce yayın var).
     static let languageAuto = "auto"
 
     /// Akış kaynakları: yerleşik liste (arXiv adresi seçilen alanlara göre) ve seçili DergiPark dergileri.
     static func current() -> [RssSource] {
         let arxiv = ArxivFields.feedURL()
+        let arxivFallback = ArxivFields.rssURL()
         return all.map { source in
             guard source.categoryFromSource else { return source }
             return RssSource(name: source.name, url: arxiv, language: source.language, type: source.type,
-                             defaultCategory: source.defaultCategory, categoryFromSource: true)
+                             defaultCategory: source.defaultCategory, categoryFromSource: true,
+                             fallbackURL: arxivFallback)
         } + DergiPark.sources()
     }
 
@@ -77,7 +84,8 @@ enum RssSources {
         .init(name: "Nautilus", url: "https://nautil.us/feed/", language: "en", type: .article, defaultCategory: .general),
         // Bilimsel yayın
         .init(name: "Nature", url: "https://www.nature.com/nature.rss", language: "en", type: .paper, defaultCategory: .general),
-        .init(name: "arXiv", url: arxivURL, language: "en", type: .paper, defaultCategory: .general, categoryFromSource: true),
+        .init(name: "arXiv", url: arxivURL, language: "en", type: .paper, defaultCategory: .general,
+              categoryFromSource: true, fallbackURL: arxivRssURL),
         .init(name: "bioRxiv", url: "https://connect.biorxiv.org/biorxiv_xml.php?subject=all", language: "en", type: .paper, defaultCategory: .biology),
         .init(name: "medRxiv", url: "https://connect.medrxiv.org/medrxiv_xml.php?subject=all", language: "en", type: .paper, defaultCategory: .health)
     ]
@@ -289,9 +297,11 @@ final class RssParser: NSObject, XMLParserDelegate {
     private var texts: [String] = []
     private var dateText: String?
     private var isAtom = false
+    private var limit: Int?
 
-    static func parse(_ data: Data) -> [RssEntry] {
+    static func parse(_ data: Data, limit: Int? = nil) -> [RssEntry] {
         let delegate = RssParser()
+        delegate.limit = limit
         let parser = XMLParser(data: data)
         parser.delegate = delegate
         parser.parse()
@@ -353,7 +363,10 @@ final class RssParser: NSObject, XMLParserDelegate {
             entry.title = RssText.clean(entry.title)
             entry.link = entry.link.trimmingCharacters(in: .whitespacesAndNewlines)
             entry.published = RssDate.parse(dateText)
-            if !entry.title.isEmpty, !entry.link.isEmpty { entries.append(entry) }
+            if !entry.title.isEmpty, !entry.link.isEmpty {
+                entries.append(entry)
+                if let limit, entries.count >= limit { parser.abortParsing() }
+            }
             return
         case "title" where parent == "item" || parent == "entry":
             if entry.title.isEmpty { entry.title = value }
@@ -379,9 +392,12 @@ final class RssParser: NSObject, XMLParserDelegate {
         case "author" where !isAtom:
             // RSS <author>: DergiPark'ta "A, B, C"; bazı kaynaklarda "e-posta (Ad Soyad)".
             entry.authors.append(contentsOf: RssParser.rssAuthors(value))
-        case "name", "dc:creator":
+        case "name":
             let author = RssText.clean(value)
             if !author.isEmpty, author.count < 120 { entry.authors.append(author) }
+        case "dc:creator":
+            // arXiv RSS'te tüm yazarlar tek <dc:creator> içinde virgülle ayrılır.
+            entry.authors.append(contentsOf: RssParser.rssAuthors(RssText.clean(value)))
         default:
             break
         }
@@ -564,10 +580,22 @@ actor RssFeedRepository {
     }
 
     static func fetch(_ source: RssSource, session: URLSession, maxEntries: Int = maxItemsPerSource) async throws -> [FeedItem] {
-        guard let url = URL(string: source.url) else { return [] }
+        let primaryTimeout: TimeInterval = source.fallbackURL != nil ? 20 : 15
+        do {
+            let items = try await fetchURL(source.url, source: source, session: session, timeout: primaryTimeout, maxEntries: maxEntries)
+            if !items.isEmpty || source.fallbackURL == nil { return items }
+        } catch {
+            guard source.fallbackURL != nil, !Task.isCancelled else { throw error }
+        }
+        guard let fallback = source.fallbackURL else { return [] }
+        return try await fetchURL(fallback, source: source, session: session, timeout: 15, maxEntries: maxEntries)
+    }
+
+    private static func fetchURL(_ urlString: String, source: RssSource, session: URLSession,
+                                 timeout: TimeInterval, maxEntries: Int) async throws -> [FeedItem] {
+        guard let url = URL(string: urlString) else { return [] }
         var request = URLRequest(url: url)
-        // arXiv API yavaş yanıt verebilir; diğer kaynaklar 15 saniyede düşer.
-        request.timeoutInterval = source.categoryFromSource ? 35 : 15
+        request.timeoutInterval = timeout
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         request.setValue("application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
                          forHTTPHeaderField: "Accept")
@@ -575,8 +603,7 @@ actor RssFeedRepository {
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw URLError(.badServerResponse)
         }
-        return RssParser.parse(data)
-            .prefix(maxEntries)
+        return RssParser.parse(data, limit: maxEntries)
             .compactMap { toItem(source, $0) }
     }
 
