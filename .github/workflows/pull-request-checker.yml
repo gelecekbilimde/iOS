@@ -49,18 +49,8 @@ jobs:
 
       # Uçtan uca arayüz testleri (GelecekBilimdeAppUITests) simülatörde, gerçek içerikle.
       # Test hata verirse test gevşetilmez, uygulamadaki hata düzeltilir.
-      # YouTube API anahtarı repo sırrı olarak tanımlıysa (Settings → Secrets → Actions → YOUTUBE_API_KEY)
-      # testler videoların tamamını API'den yükler; tanımlı değilse uygulama kanalın herkese açık akışını kullanır.
-      - name: Secrets config
-        env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: |
-          if [ -n "$YOUTUBE_API_KEY" ]; then
-            printf 'YOUTUBE_API_KEY = %s\n' "$YOUTUBE_API_KEY" > GelecekBilimdeApp/secrets.xcconfig
-            echo "YouTube API anahtarı kullanılıyor."
-          else
-            echo "YOUTUBE_API_KEY tanımlı değil; herkese açık akış kullanılacak."
-          fi
+      # YouTube API anahtarı CI'ya verilmez: PR kodu çalıştığı için anahtar sızabilir.
+      # Testler anahtarsız çalışır; uygulama kanalın herkese açık akışını kullanır.
 
       - name: Pick simulator
         id: sim
