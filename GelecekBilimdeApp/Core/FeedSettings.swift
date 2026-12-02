@@ -237,4 +237,13 @@ enum ArxivFields {
         return "https://export.arxiv.org/api/query?search_query=" + known.map { "cat:\($0)" }.joined(separator: "+OR+")
             + "&sortBy=submittedDate&sortOrder=descending&max_results=\(maxResults)"
     }
+
+    /// Seçilen alanlardaki günlük yayınlar için arXiv RSS adresi (API 403/zaman aşımı verdiğinde yedek).
+    static func rssURL() -> String { rssURL(selected()) }
+
+    static func rssURL(_ codes: Set<String>) -> String {
+        let known = all.map(\.code).filter { codes.contains($0) }
+        guard !known.isEmpty else { return RssSources.arxivRssURL }
+        return "https://rss.arxiv.org/rss/" + known.joined(separator: "+")
+    }
 }

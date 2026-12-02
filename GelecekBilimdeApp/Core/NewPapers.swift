@@ -70,7 +70,8 @@ enum NewPapers {
         let sources = ArxivFields.paperSources().map { source -> RssSource in
             guard source.categoryFromSource else { return source }
             return RssSource(name: source.name, url: ArxivFields.feedURL(maxResults: maxEntries), language: source.language,
-                             type: source.type, defaultCategory: source.defaultCategory, categoryFromSource: true)
+                             type: source.type, defaultCategory: source.defaultCategory, categoryFromSource: true,
+                             fallbackURL: source.fallbackURL)
         }.filter { wantedSources.isEmpty || wantedSources.contains($0.name) }
         guard !sources.isEmpty else { return true }
 
