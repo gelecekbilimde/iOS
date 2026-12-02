@@ -28,13 +28,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Secrets config
-        env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: |
-          if [ -n "$YOUTUBE_API_KEY" ]; then
-            printf 'YOUTUBE_API_KEY = %s\n' "$YOUTUBE_API_KEY" > GelecekBilimdeApp/secrets.xcconfig
-          fi
+      # YouTube API anahtarı bilerek derlemeye konmaz: IPA herkese açık dalda yayımlanır, anahtar düz metin okunurdu.
+      # Anahtarsız derlemede uygulama kanalın herkese açık akışını kullanır.
 
       # ALTSTORE derleme koşulu YouTube ses kipini açar; App Store derlemesinde bu kod yoktur.
       - name: Archive (unsigned, ALTSTORE)
