@@ -1,0 +1,37 @@
+{
+  "name": "Gelecek Bilimde",
+  "identifier": "net.gelecekbilimde.altstore",
+  "subtitle": "Gelecek Bilimde'nin iOS uygulaması",
+  "description": "Gelecek Bilimde'nin özgür (GPL-3.0-or-later) iOS uygulaması. AltStore sürümünde YouTube ses kipi de var.",
+  "iconURL": "https://raw.githubusercontent.com/gelecekbilimde/iOS/main/GelecekBilimdeApp/Assets.xcassets/AppIcon.appiconset/gelecekBilimdeAppIcon.png",
+  "website": "https://github.com/gelecekbilimde/iOS",
+  "tintColor": "#00B73B",
+  "apps": [
+    {
+      "name": "Gelecek Bilimde",
+      "bundleIdentifier": "com.gelecekbilimde.GelecekBilimde",
+      "developerName": "Gelecek Bilimde",
+      "subtitle": "Bilim makaleleri, akış, videolar ve podcast",
+      "localizedDescription": "Gelecek Bilimde makaleleri, bilim akışı (haberler, dergiler, arXiv, DergiPark), YouTube videoları ve podcast tek uygulamada. Sana göre sıralama, Zotero içe ve dışa aktarma, yeni yayın bildirimleri. AltStore sürümünde YouTube videolarını ekran kapalıyken dinleyebileceğin ses kipi de var.",
+      "iconURL": "https://raw.githubusercontent.com/gelecekbilimde/iOS/main/GelecekBilimdeApp/Assets.xcassets/AppIcon.appiconset/gelecekBilimdeAppIcon.png",
+      "tintColor": "#00B73B",
+      "category": "education",
+      "versions": [
+        {
+          "version": "3.1.0",
+          "buildVersion": "16",
+          "date": "2026-12-08T22:33:59Z",
+          "localizedDescription": "Deneme sürümü (main): Merge pull request #18 from gelecekbilimde/encryption-exempt\n\nInfo.plist: ITSAppUsesNonExemptEncryption=false",
+          "downloadURL": "https://raw.githubusercontent.com/gelecekbilimde/iOS/altstore-builds/GelecekBilimde-AltStore.ipa?run=16",
+          "size": 2844657,
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": []
+}
